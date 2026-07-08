@@ -201,3 +201,17 @@
 - **审查修复 commit**：`d878dfa` — fix: T7 review [subagent: general]
 - **验证**：`pytest tests/test_tool_dispatcher.py -v` → 6/6 passed
 - **文件**：`src/tools/base.py`, `src/tools/dispatcher.py`, `tests/test_tool_dispatcher.py`
+
+### 2026-07-08 — Task 9: 四个具体工具 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/tools`（独立 worktree，从 feature/harness-core 分支）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_tools.py`，4 个测试类 11 个测试
+- **RED commit**：`d5e50a7` — test: add T9 four tools tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 read_file.py, write_file.py, shell.py, run_test.py
+- **Subagent C (审查修复)**：修复 Windows 平台兼容（pwd→cd, --rootdir），两阶段审查发现 6 个代码质量问题
+- **GREEN commit**：`5b70c63` — feat: add four tools (GREEN) [subagent: general]
+- **Subagent D (修复)**：修复 double-newline、TimeoutExpired、stderr 分隔符、PermissionError、可配置 timeout 等
+- **审查修复 commit**：`ce94324` — fix: T9 review [subagent: general]
+- **验证**：`pytest tests/test_tools.py -v` → 11/11 passed
+- **文件**：`src/tools/read_file.py`, `src/tools/write_file.py`, `src/tools/shell.py`, `src/tools/run_test.py`, `tests/test_tools.py`

@@ -1258,13 +1258,7 @@ git commit -m "feat: add Guardrail with blacklist, confirm list, and path sandbo
   - `ShellTool` - 执行 shell 命令，超时 + cwd
   - `RunTestTool` - 运行测试命令，捕获 stdout/stderr
 
-- [ ] **Step 1: 写失败测试**
-
-```python
-# tests/test_tools.py
-import os
-import tempfile
-import subprocess
+- [x] **Step 1: 写失败测试**
 from src.core.types import ToolStatus
 from src.tools.read_file import ReadFileTool
 from src.tools.write_file import WriteFileTool
@@ -1388,16 +1382,13 @@ class TestRunTestTool:
             assert result.status == ToolStatus.ERROR
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_tools.py -v
 ```
 
-- [ ] **Step 3: 实现四个具体工具**
-
-```python
-# src/tools/read_file.py
+- [x] **Step 3: 实现四个具体工具**
 import os
 from src.core.types import ToolResult, ToolStatus
 from src.tools.base import Tool
@@ -1598,13 +1589,10 @@ class RunTestTool(Tool):
             return ToolResult(status=ToolStatus.ERROR, error=str(e))
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
-
-```bash
-pytest tests/test_tools.py -v
+- [x] **Step 4: 运行测试确认通过**
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/tools/read_file.py src/tools/write_file.py src/tools/shell.py src/tools/run_test.py tests/test_tools.py
