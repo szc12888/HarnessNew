@@ -17,6 +17,12 @@ pip install -e ".[dev]"
 ## 运行
 
 ```bash
+coding-agent
+```
+
+或者：
+
+```bash
 python -m src.cli.app
 ```
 
