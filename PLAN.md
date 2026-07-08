@@ -662,10 +662,7 @@ git commit -m "feat: add LLMProvider ABC and MockProvider [subagent: general]"
   - 文本响应返回 `Message(role="assistant", content=response.content)`
   - 工具调用返回第一个 ToolCall
 
-- [ ] **Step 1: 写失败测试**
-
-```python
-# tests/test_action_parser.py
+- [x] **Step 1: 写失败测试**
 from src.core.types import ToolCall, Message
 from src.llm.provider import ChatResponse
 from src.llm.parser import ActionParser
@@ -709,16 +706,10 @@ def test_parse_multiple_tool_calls_returns_first():
     assert result.name == "read_file"
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
-
-```bash
-pytest tests/test_action_parser.py -v
+- [x] **Step 2: 运行测试确认失败**
 ```
 
-- [ ] **Step 3: 实现 ActionParser**
-
-```python
-# src/llm/parser.py
+- [x] **Step 3: 实现 ActionParser**
 from src.core.types import ToolCall, Message
 from src.llm.provider import ChatResponse
 
@@ -730,16 +721,10 @@ class ActionParser:
         return Message(role="assistant", content=response.content)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
-
-```bash
-pytest tests/test_action_parser.py -v
+- [x] **Step 4: 运行测试确认通过**
 ```
 
-- [ ] **Step 5: Commit（绿）**
-
-```bash
-git add src/llm/parser.py tests/test_action_parser.py
+- [x] **Step 5: Commit（绿）**
 git commit -m "feat: add ActionParser [subagent: general]"
 ```
 

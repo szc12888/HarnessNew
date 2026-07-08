@@ -162,3 +162,16 @@
 - **审查修复 commit**：`3456ba4` — fix: T4 review fixes [subagent: general]
 - **验证**：`pytest tests/test_llm_provider.py -v` → 7/7 passed
 - **文件**：`src/llm/provider.py`, `src/llm/mock_provider.py`, `tests/test_llm_provider.py`
+
+### 2026-07-08 — Task 5: ActionParser (RED → GREEN → REVIEW)
+
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_action_parser.py`，4 个测试
+- **RED commit**：`cb89ff9` — test: add T5 ActionParser tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/llm/parser.py`
+- **GREEN commit**：`46eaa56` — feat: add ActionParser (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。发现 2 个轻微问题：缺少 tool_calls=None 测试、缺少 args 断言
+- **Subagent D (修复)**：添加 None 测试 + args 断言
+- **审查修复 commit**：`3b1b7f4` — fix: T5 review [subagent: general]
+- **验证**：`pytest tests/test_action_parser.py -v` → 5/5 passed
+- **文件**：`src/llm/parser.py`, `tests/test_action_parser.py`
