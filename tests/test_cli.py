@@ -56,13 +56,13 @@ class TestCommandHandling:
 
     def test_handle_memory_empty(self):
         mock_agent = MagicMock()
-        mock_agent.context._project.list_keys.return_value = []
+        mock_agent._context_builder._project.list_keys.return_value = []
         result = handle_command("/memory", mock_agent)
         assert "empty" in result.lower()
 
     def test_handle_memory_clear(self):
         mock_agent = MagicMock()
-        mock_agent.context._project.list_keys.return_value = []
+        mock_agent._context_builder._project.list_keys.return_value = []
         result = handle_command("/memory --clear", mock_agent)
         assert "cleared" in result.lower()
 
