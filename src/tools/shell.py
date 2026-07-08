@@ -31,6 +31,16 @@ class ShellTool(Tool):
         command = params["command"]
         cwd = params.get("cwd", ".")
         timeout = params.get("timeout", self._timeout)
+
+        blocking_keywords = ["http.server", "npm start", "npm run dev", "python -m http", "flask run",
+                             "uvicorn ", "manage.py runserver", "node server", "serve "]
+        for kw in blocking_keywords:
+            if kw in command:
+                return ToolResult(
+                    status=ToolStatus.ERROR,
+                    error=f"检测到阻塞命令（{kw}），请提示用户手动运行: {command}",
+                )
+
         try:
             result = subprocess.run(
                 command,
@@ -47,6 +57,6 @@ class ShellTool(Tool):
                 return ToolResult(status=ToolStatus.SUCCESS, data=output)
             return ToolResult(status=ToolStatus.ERROR, error=output)
         except subprocess.TimeoutExpired:
-            return ToolResult(status=ToolStatus.ERROR, error=f"Command timed out after {timeout}s")
+            return ToolResult(status=ToolStatus.ERROR, error=f"命令超时（{timeout}秒），可能是个阻塞命令。请提示用户手动运行: {command}")
         except Exception as e:
             return ToolResult(status=ToolStatus.ERROR, error=str(e))
