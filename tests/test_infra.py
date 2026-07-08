@@ -90,7 +90,7 @@ def test_readme_exists():
     assert os.path.isfile(readme_path), f"README.md not found at {readme_path}"
 
 
-REQUIRED_SECTIONS = ["install", "run", "test", "docker", "security", "directory structure"]
+REQUIRED_SECTIONS = ["安装", "运行", "测试", "docker", "凭据安全", "目录结构"]
 
 
 @pytest.mark.parametrize("section", REQUIRED_SECTIONS)
