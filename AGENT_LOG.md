@@ -135,3 +135,16 @@
 - **文件**：`src/core/config.py` + `tests/test_config.py`
 - **验证**：`pytest tests/test_config.py -v` → 2/2 passed
 - **内容**：LLMConfig, GuardrailConfig, RetryConfig, ShellConfig, AppConfig, load_config()
+
+### 2026-07-08 — Task 3: 审查修复
+
+- **触发**：用户要求 T3 两阶段审查（spec 合规 + 代码质量）
+- **审查发现**：
+  1. `test_load_config_custom` 只断言 3 个字段，缺少 model/base_url/max_tokens/guardrail/confirm_list/max_iterations/shell.timeout
+  2. 无用 import `AppConfig`
+- **修复**：补全 10 个断言 + 移除无用 import
+- **commit**：`7a52af7` fix: complete T3 test assertions for custom config and remove unused import [subagent: general]
+- **验证**：`pytest tests/test_config.py -v` → 2/2 passed
+- **教训**：
+  1. 写代码和审查必须派 subagent，不能自己动手
+  2. 每个 task 完成后必须停顿做两阶段审查，不能跳过
