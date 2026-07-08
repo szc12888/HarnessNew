@@ -45,6 +45,24 @@ class TestFeedbackAnalyzer:
         assert feedback.summary == "Error"
         assert feedback.details == "something went wrong"
 
+    def test_permission_error_detected_from_text(self):
+        analyzer = FeedbackAnalyzer()
+        result = ToolResult(status=ToolStatus.ERROR, error="PermissionError: [Errno 13] Permission denied")
+        feedback = analyzer.analyze(result, "write_file")
+        assert feedback.category == FailureCategory.PERMISSION_ERROR
+
+    def test_lint_error_detected_from_text(self):
+        analyzer = FeedbackAnalyzer()
+        result = ToolResult(status=ToolStatus.ERROR, error="flake8: E501 line too long (82 chars)")
+        feedback = analyzer.analyze(result, "shell")
+        assert feedback.category == FailureCategory.LINT_ERROR
+
+    def test_generic_error_still_shell_error(self):
+        analyzer = FeedbackAnalyzer()
+        result = ToolResult(status=ToolStatus.ERROR, error="command not found: foo")
+        feedback = analyzer.analyze(result, "shell")
+        assert feedback.category == FailureCategory.SHELL_ERROR
+
 
 class TestFailureClassifier:
     def test_classify_test_failure(self):

@@ -60,3 +60,11 @@ def test_non_file_tools_pass():
     guard = Guardrail(workspace="/tmp", blacklist=["rm -rf"], confirm_list=[])
     result = guard.check(ToolCall(name="run_test", args={"command": "pytest"}))
     assert result == GuardResult.PASS
+
+
+def test_path_traversal_with_dotdot_blocked():
+    import os
+    ws = os.path.join(os.path.abspath("/tmp"), "ws")
+    guard = Guardrail(workspace=ws, blacklist=[], confirm_list=[])
+    result = guard.check(ToolCall(name="write_file", args={"path": "../../../etc/passwd"}))
+    assert result == GuardResult.BLOCK

@@ -216,3 +216,23 @@ class TestAgentRunnerRetry:
         )
         result = runner.run("do it")
         assert "human" in result.lower() or "人工" in result or "give up" in result.lower()
+
+    def test_runner_empty_tool_name_stops_after_3(self):
+        dispatcher = ToolDispatcher()
+        responses = [
+            ChatResponse(content="", tool_calls=[ToolCall(name="", args={})]),
+            ChatResponse(content="", tool_calls=[ToolCall(name="", args={})]),
+            ChatResponse(content="", tool_calls=[ToolCall(name="", args={})]),
+        ]
+        provider = MockProvider(responses)
+        runner = AgentRunner(
+            provider=provider,
+            dispatcher=dispatcher,
+            guardrail=self.guardrail,
+            feedback_loop=FeedbackLoop(max_retries=3),
+            context_builder=self.context_builder,
+            session_memory=self.session,
+            max_iterations=10,
+        )
+        result = runner.run("bad call")
+        assert "3次" in result or "无效" in result
