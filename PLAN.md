@@ -1,6 +1,6 @@
 # Coding Agent Harness Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build an interactive CLI coding agent harness with self-implemented agent loop, six mechanisms, and feedback loop as the deep dimension.
 
@@ -2566,7 +2566,7 @@ git commit -m "feat: add AgentRunner main loop with conversation history persist
   - `DeepSeekProvider(api_key: str, model: str, base_url: str, max_tokens: int)` - 默认供应商
   - `OpenAIProvider(api_key: str, model: str, base_url: str, max_tokens: int)` - OpenAI 兼容
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_llm_providers_live.py
@@ -2632,13 +2632,13 @@ class TestOpenAIProvider:
         assert response.content == "hello"
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_llm_providers_live.py -v
 ```
 
-- [ ] **Step 3: 实现 DeepSeekProvider + OpenAIProvider**
+- [x] **Step 3: 实现 DeepSeekProvider + OpenAIProvider**
 
 ```python
 # src/llm/deepseek_provider.py
@@ -2731,13 +2731,13 @@ class OpenAIProvider(LLMProvider):
         return []
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_llm_providers_live.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/llm/deepseek_provider.py src/llm/openai_provider.py tests/test_llm_providers_live.py
@@ -2759,7 +2759,7 @@ git commit -m "feat: add DeepSeekProvider and OpenAIProvider [subagent: general]
   - 交互式 CLI：`/help`, `/config`, `/config --setkey`, `/config --clearkey`, `/memory`, `/memory --clear`, `/stop`, `/quit`, `/exit`
   - WebUI 接口预留（`src/webui/routes.py`）
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_cli.py
@@ -2822,13 +2822,13 @@ class TestCommandHandling:
         assert result is None
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_cli.py -v
 ```
 
-- [ ] **Step 3: 实现 CLI 入口**
+- [x] **Step 3: 实现 CLI 入口**
 
 ```python
 # src/cli/app.py
@@ -3057,13 +3057,13 @@ class WebUIResponse:
     tool_calls: list = None
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_cli.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/cli/app.py src/webui/routes.py tests/test_cli.py
@@ -3084,7 +3084,7 @@ git commit -m "feat: add interactive CLI with /config, /memory, /stop commands [
   2. 注入失败 → 反馈闭环使 agent 收到反馈并改变行为
   3. RetryPolicy 五分支确定性行为
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_mechanism_demo.py
@@ -3197,19 +3197,19 @@ class TestMechanismDemo:
         assert decision.action == RetryAction.HITL
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_mechanism_demo.py -v
 ```
 
-- [ ] **Step 3: 运行测试确认通过**
+- [x] **Step 3: 运行测试确认通过**
 
 ```bash
 pytest tests/test_mechanism_demo.py -v
 ```
 
-- [ ] **Step 4: Commit（绿）**
+- [x] **Step 4: Commit（绿）**
 
 ```bash
 git add tests/test_mechanism_demo.py
@@ -3225,7 +3225,7 @@ git commit -m "feat: add mechanism demo tests (guardrail, feedback loop, retry p
 - Create: `Dockerfile`
 - Create: `README.md`
 
-- [ ] **Step 1: 创建 CI 配置**
+- [x] **Step 1: 创建 CI 配置**
 
 ```yaml
 # .github/workflows/ci.yml
@@ -3268,7 +3268,7 @@ jobs:
         run: docker build -t coding-agent .
 ```
 
-- [ ] **Step 2: 创建 Dockerfile**
+- [x] **Step 2: 创建 Dockerfile**
 
 ```dockerfile
 FROM python:3.11-slim
@@ -3286,7 +3286,7 @@ ENV MY_AGENT_API_KEY=""
 CMD ["python", "-m", "src.cli.app"]
 ```
 
-- [ ] **Step 3: 创建 README.md**
+- [x] **Step 3: 创建 README.md**
 
 ```markdown
 # Coding Agent Harness
@@ -3367,7 +3367,7 @@ src/
 ```
 ```
 
-- [ ] **Step 4: Commit（绿）**
+- [x] **Step 4: Commit（绿）**
 
 ```bash
 git add .github/workflows/ci.yml Dockerfile README.md
@@ -3383,23 +3383,23 @@ git commit -m "feat: add CI, Dockerfile, and README [subagent: general]"
 - Create: `SPEC_PROCESS.md`
 - Update: `AGENT_LOG.md`, `PLAN.md`
 
-- [ ] **Step 1: 运行全量测试（Mock LLM）**
+- [x] **Step 1: 运行全量测试（Mock LLM）**
 
 ```bash
 pytest tests/ -v --ignore=tests/test_llm_providers_live.py
 ```
 
-- [ ] **Step 2: 运行机制演示测试**
+- [x] **Step 2: 运行机制演示测试**
 
 ```bash
 pytest tests/test_mechanism_demo.py -v
 ```
 
-- [ ] **Step 3: 创建 SPEC_PROCESS.md**
+- [x] **Step 3: 创建 SPEC_PROCESS.md**
 
-- [ ] **Step 4: 更新 AGENT_LOG.md 和 PLAN.md 完成状态**
+- [x] **Step 4: 更新 AGENT_LOG.md 和 PLAN.md 完成状态**
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add SPEC_PROCESS.md AGENT_LOG.md PLAN.md

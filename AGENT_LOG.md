@@ -229,3 +229,52 @@
 - **审查修复 commit**：`f8e2fd4` — fix: T15 review [subagent: general]
 - **验证**：`pytest tests/test_agent_runner.py -v` → 8/8 passed
 - **文件**：`src/agent_runner.py`, `tests/test_agent_runner.py`
+
+### 2026-07-08 — Task 16: DeepSeekProvider + OpenAIProvider
+
+- **技能**：`subagent-driven-development`
+- **Subagent A (GREEN)**：实现 `src/llm/deepseek_provider.py` + `src/llm/openai_provider.py` + `tests/test_llm_providers_live.py`
+- **commit**：`a8faf9b` — feat: add DeepSeekProvider and OpenAIProvider [subagent: general]
+- **验证**：`pytest tests/test_llm_providers_live.py -v` → 3/3 passed
+- **文件**：`src/llm/deepseek_provider.py`, `src/llm/openai_provider.py`, `tests/test_llm_providers_live.py`
+- **内容**：两个 Provider 均通过 openai SDK 接入，mock 测试用 `unittest.mock.patch` 拦截 OpenAI 客户端
+
+### 2026-07-08 — Task 17: CLI 入口 (RED → GREEN)
+
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_cli.py`，10 个测试（key 管理 + 命令处理）
+- **RED commit**：`df847b4` — test: add T17 CLI tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/cli/app.py` + `src/webui/routes.py`
+- **GREEN commit**：`b66e176` — feat: add CLI entry with /config, /memory, /stop commands (GREEN) [subagent: general]
+- **merge**：`8cf78ef` — merge feature/tools (T9) into feature/agent-runner
+- **验证**：`pytest tests/test_cli.py -v` → 10/10 passed
+- **文件**：`src/cli/app.py`, `src/webui/routes.py`, `tests/test_cli.py`
+- **内容**：交互式 CLI（`/help`, `/config`, `/config --setkey`, `/config --clearkey`, `/memory`, `/memory --clear`, `/stop`, `/quit`, `/exit`），`create_agent()` 工厂函数组装所有组件
+
+### 2026-07-08 — Task 18: 机制演示测试
+
+- **技能**：`subagent-driven-development`
+- **Subagent (GREEN)**：实现 `tests/test_mechanism_demo.py`，4 个演示测试
+- **commit**：`d0bb400` — feat: add mechanism demo tests (guardrail, feedback loop, retry policy) [subagent: general]
+- **验证**：`pytest tests/test_mechanism_demo.py -v` → 4/4 passed
+- **文件**：`tests/test_mechanism_demo.py`
+- **内容**：Demo 1 护栏拦截、Demo 2 反馈闭环（失败→重试→成功）、Demo 3 RetryPolicy 五分支、Demo 4 超限触发 HITL
+
+### 2026-07-08 — Task 19: CI + Docker + README (RED → GREEN)
+
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_infra.py`，4 个测试验证 CI 配置、Dockerfile、README 结构
+- **RED commit**：`c9e68b1` — test: add T19 infra tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `.github/workflows/ci.yml` + `Dockerfile` + `README.md`
+- **GREEN commit**：`0397502` — feat: add CI build-docker job, Dockerfile, and README (GREEN) [subagent: general]
+- **验证**：`pytest tests/test_infra.py -v` → 4/4 passed
+- **文件**：`.github/workflows/ci.yml`, `Dockerfile`, `README.md`, `tests/test_infra.py`
+- **内容**：CI 含 `unit-test` + `build-docker` 两个 job；Dockerfile 基于 python:3.11-slim；README 含安装/运行/测试/安全说明
+
+### 2026-07-08 — Task 20: 全量测试验证 + 文档补齐
+
+- **技能**：`verification-before-completion`
+- **验证**：`pytest tests/ -v --tb=short` → 147/147 passed
+- **文件**：`SPEC_PROCESS.md`（新建）、`AGENT_LOG.md`（追加 T16-T20）、`PLAN.md`（标记 T16-T20 完成）
+- **commit**：TBD（将在 T20 完成后提交）
+- **内容**：SPEC_PROCESS 记录 brainstorming 过程、关键迭代、AI 建议接受/拒绝、反思
