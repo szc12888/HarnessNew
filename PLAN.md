@@ -939,7 +939,7 @@ git commit -m "feat: add MemoryStore with SessionMemory and ProjectMemory [subag
   - `ToolDispatcher` with `register(tool: Tool)`, `dispatch(call: ToolCall) -> ToolResult`
   - dispatcher 纯执行，不含护栏
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_tool_dispatcher.py
@@ -1021,13 +1021,13 @@ def test_register_duplicate_tool_overwrites():
     assert len(dispatcher.list_tools()) == 1
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_tool_dispatcher.py -v
 ```
 
-- [ ] **Step 3: 实现 Tool 基类 + ToolDispatcher**
+- [x] **Step 3: 实现 Tool 基类 + ToolDispatcher**
 
 ```python
 # src/tools/base.py
@@ -1088,13 +1088,13 @@ class ToolDispatcher:
         return list(self._tools.values())
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_tool_dispatcher.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/tools/base.py src/tools/dispatcher.py tests/test_tool_dispatcher.py

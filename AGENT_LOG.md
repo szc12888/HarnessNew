@@ -188,3 +188,16 @@
 - **审查修复 commit**：`db09b18` — fix: T6 review [subagent: general]
 - **验证**：`pytest tests/test_memory.py -v` → 9/9 passed
 - **文件**：`src/memory/store.py`, `src/memory/session_memory.py`, `src/memory/project_memory.py`, `tests/test_memory.py`
+
+### 2026-07-08 — Task 7: Tool 基类 + ToolDispatcher (RED → GREEN → REVIEW)
+
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_tool_dispatcher.py`，5 个测试 + MockTool/FailingTool
+- **RED commit**：`0d41570` — test: add T7 ToolDispatcher tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/tools/base.py` + `src/tools/dispatcher.py`
+- **GREEN commit**：`dc7480c` — feat: add Tool ABC and ToolDispatcher (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。发现 1 个问题：try/except 分支未覆盖（FailingTool 返回 ERROR 而非 raise）
+- **Subagent D (修复)**：添加 RaisingTool + test_dispatch_unexpected_exception
+- **审查修复 commit**：`d878dfa` — fix: T7 review [subagent: general]
+- **验证**：`pytest tests/test_tool_dispatcher.py -v` → 6/6 passed
+- **文件**：`src/tools/base.py`, `src/tools/dispatcher.py`, `tests/test_tool_dispatcher.py`
