@@ -30,6 +30,7 @@ class Guardrail:
         if not path:
             return GuardResult.PASS
         abs_path = os.path.abspath(os.path.join(self._workspace, path))
-        if not abs_path.startswith(self._workspace):
+        workspace_normalized = self._workspace.rstrip(os.sep) + os.sep
+        if not abs_path.startswith(workspace_normalized) and abs_path != self._workspace.rstrip(os.sep):
             return GuardResult.BLOCK
         return GuardResult.PASS
