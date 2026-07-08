@@ -215,3 +215,17 @@
 - **审查修复 commit**：`75b1c41` — fix: T10 review [subagent: general]
 - **验证**：`pytest tests/test_analyzer.py -v` → 8/8 passed
 - **文件**：`src/feedback/analyzer.py`, `src/feedback/classifier.py`, `tests/test_analyzer.py`
+
+### 2026-07-08 — Task 12: RetryPolicy 决策引擎 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/retry`（从 feature/analyzer 分支，继承 T10）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_retry_policy.py`，12 个测试
+- **RED commit**：`42cd504` — test: add T12 RetryPolicy tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/retry_policy.py`
+- **GREEN commit**：`c548b59` — feat: add RetryPolicy decision engine (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。2 个 MINOR：缺少 docstring、缺少 retry_count > max 测试
+- **Subagent D (修复)**：添加 docstring + retry_count > max 测试
+- **审查修复 commit**：`fb114f2` — fix: T12 review [subagent: general]
+- **验证**：`pytest tests/test_retry_policy.py -v` → 13/13 passed
+- **文件**：`src/feedback/retry_policy.py`, `tests/test_retry_policy.py`

@@ -1911,7 +1911,7 @@ git commit -m "feat: add FeedbackFormatter with per-category suggestions [subage
   - `RetryPolicy(max_retries: int)` with `decide(category: FailureCategory, retry_count: int) -> RetryDecision`
   - 5 种决策路径全覆盖
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_retry_policy.py
@@ -1980,13 +1980,13 @@ class TestRetryPolicy:
         assert decision.action == RetryAction.RETRY
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_retry_policy.py -v
 ```
 
-- [ ] **Step 3: 实现 RetryPolicy**
+- [x] **Step 3: 实现 RetryPolicy**
 
 ```python
 # src/feedback/retry_policy.py
@@ -2020,13 +2020,13 @@ class RetryPolicy:
         return RetryDecision(action=RetryAction.RETRY, reason=f"{category.value}, retry {retry_count + 1}/{self._max_retries}", max_retries=self._max_retries)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_retry_policy.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/feedback/retry_policy.py tests/test_retry_policy.py
