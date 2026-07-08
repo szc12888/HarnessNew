@@ -1763,7 +1763,7 @@ git commit -m "feat: add FeedbackAnalyzer and FailureClassifier [subagent: gener
   - `FeedbackFormatter` with `format(feedback: Feedback) -> StructuredFeedback`
   - 每种 FailureCategory 生成对应的结构化反馈消息
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_formatter.py
@@ -1841,13 +1841,13 @@ class TestFeedbackFormatter:
         assert "alternative" in result.suggestion.lower() or "confirm" in result.suggestion.lower()
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_formatter.py -v
 ```
 
-- [ ] **Step 3: 实现 FeedbackFormatter**
+- [x] **Step 3: 实现 FeedbackFormatter**
 
 ```python
 # src/feedback/formatter.py
@@ -1884,13 +1884,13 @@ class FeedbackFormatter:
         )
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_formatter.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/feedback/formatter.py tests/test_formatter.py

@@ -215,3 +215,17 @@
 - **审查修复 commit**：`75b1c41` — fix: T10 review [subagent: general]
 - **验证**：`pytest tests/test_analyzer.py -v` → 8/8 passed
 - **文件**：`src/feedback/analyzer.py`, `src/feedback/classifier.py`, `tests/test_analyzer.py`
+
+### 2026-07-08 — Task 11: FeedbackFormatter (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/formatter`（从 feature/analyzer 分支，继承 T10）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_formatter.py`，4 个测试
+- **RED commit**：`324fd94` — test: add T11 FeedbackFormatter tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/formatter.py`
+- **GREEN commit**：`05757f0` — feat: add FeedbackFormatter (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。2 个问题：缺少 LINT_ERROR/PERMISSION_ERROR 测试、缺少 details 断言
+- **Subagent D (修复)**：添加 2 个测试 + details 断言
+- **审查修复 commit**：`afdf951` — fix: T11 review [subagent: general]
+- **验证**：`pytest tests/test_formatter.py -v` → 6/6 passed
+- **文件**：`src/feedback/formatter.py`, `tests/test_formatter.py`
