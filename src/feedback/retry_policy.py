@@ -22,6 +22,15 @@ class RetryPolicy:
         }
 
     def decide(self, category: FailureCategory, retry_count: int) -> RetryDecision:
+        """Decide next action based on failure category and retry count.
+        
+        Args:
+            category: Type of failure detected
+            retry_count: Number of retries already attempted
+            
+        Returns:
+            RetryDecision with action, reason, and max_retries
+        """
         base_action = self._decisions.get(category, RetryAction.STOP)
 
         if base_action in (RetryAction.RETRY, RetryAction.AUTO_FIX):

@@ -76,3 +76,9 @@ def test_custom_max_retries():
     assert decision.action == RetryAction.RETRY
     decision = policy.decide(FailureCategory.TEST_FAILURE, 5)
     assert decision.action == RetryAction.HITL
+
+
+def test_retry_count_exceeds_max():
+    policy = RetryPolicy(max_retries=3)
+    decision = policy.decide(FailureCategory.TEST_FAILURE, 5)
+    assert decision.action == RetryAction.HITL
