@@ -201,3 +201,17 @@
 - **审查修复 commit**：`d878dfa` — fix: T7 review [subagent: general]
 - **验证**：`pytest tests/test_tool_dispatcher.py -v` → 6/6 passed
 - **文件**：`src/tools/base.py`, `src/tools/dispatcher.py`, `tests/test_tool_dispatcher.py`
+
+### 2026-07-08 — Task 14: ContextBuilder (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/context`（从 feature/harness-core 分支）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_context_builder.py`，4 个测试
+- **RED commit**：`a2a2c3c` — test: add T14 ContextBuilder tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/context/builder.py`
+- **GREEN commit**：`207bde6` — feat: add ContextBuilder (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。3 个 LOW：缺少 teardown、弱断言、缺少历史内容验证
+- **Subagent D (修复)**：添加 teardown、强化断言、验证历史内容
+- **审查修复 commit**：`e8e9563` — fix: T14 review [subagent: general]
+- **验证**：`pytest tests/test_context_builder.py -v` → 4/4 passed
+- **文件**：`src/context/builder.py`, `tests/test_context_builder.py`
