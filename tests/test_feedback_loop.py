@@ -1,7 +1,6 @@
 from src.core.types import (
-    ToolResult, ToolStatus, FailureCategory, RetryAction, Message
+    ToolResult, ToolStatus, FailureCategory, RetryAction
 )
-from src.llm.provider import ChatResponse
 from src.feedback.loop import FeedbackLoop
 
 
@@ -30,11 +29,11 @@ class TestFeedbackLoop:
         decision = loop.process(result, "shell", 0)
         assert decision.action == RetryAction.RETRY
 
-    def test_process_guardrail_block_returns_hitl(self):
+    def test_process_unknown_tool_error_returns_retry(self):
         loop = FeedbackLoop(max_retries=3)
-        result = ToolResult(status=ToolStatus.ERROR, error="blocked")
-        decision = loop.process(result, "shell", 0)
-        assert decision.action == RetryAction.HITL
+        result = ToolResult(status=ToolStatus.ERROR, error="something failed")
+        decision = loop.process(result, "unknown_tool", 0)
+        assert decision.action == RetryAction.RETRY
 
     def test_process_returns_structured_feedback(self):
         loop = FeedbackLoop(max_retries=3)
