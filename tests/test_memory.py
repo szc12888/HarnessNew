@@ -52,6 +52,9 @@ def test_project_memory_persists():
         mem.save("convention", "use snake_case")
         assert mem.load("convention") == "use snake_case"
         assert os.path.exists(path)
+        # Verify data survives re-instantiation
+        mem2 = ProjectMemory(path)
+        assert mem2.load("convention") == "use snake_case"
 
 
 def test_project_memory_list_keys():
@@ -61,3 +64,19 @@ def test_project_memory_list_keys():
         mem.save("a", 1)
         mem.save("b", 2)
         assert set(mem.list_keys()) == {"a", "b"}
+
+
+def test_project_memory_delete():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path = os.path.join(tmpdir, "memory.json")
+        mem = ProjectMemory(path)
+        mem.save("key1", "value1")
+        mem.delete("key1")
+        assert mem.load("key1") is None
+
+
+def test_project_memory_load_missing():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path = os.path.join(tmpdir, "memory.json")
+        mem = ProjectMemory(path)
+        assert mem.load("nonexistent") is None
