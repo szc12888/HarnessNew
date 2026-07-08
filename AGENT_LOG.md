@@ -202,16 +202,42 @@
 - **验证**：`pytest tests/test_tool_dispatcher.py -v` → 6/6 passed
 - **文件**：`src/tools/base.py`, `src/tools/dispatcher.py`, `tests/test_tool_dispatcher.py`
 
-### 2026-07-08 — Task 8: Guardrail 护栏 (RED → GREEN → REVIEW)
+### 2026-07-08 — Task 10: FeedbackAnalyzer + FailureClassifier (RED → GREEN → REVIEW)
 
-- **Worktree**：`feature/guardrail`（独立 worktree，从 feature/harness-core 分支）
+- **Worktree**：`feature/analyzer`（独立 worktree，从 feature/harness-core 分支）
 - **技能**：`subagent-driven-development`
-- **Subagent A (RED)**：写 `tests/test_guardrail.py`，9 个测试
-- **RED commit**：`d463ba7` — test: add T8 Guardrail tests (RED) [subagent: general]
-- **Subagent B (GREEN)**：实现 `src/guardrail/guardrail.py`
-- **GREEN commit**：`e40da3e` — feat: add Guardrail with blacklist, confirm list, and path sandbox (GREEN) [subagent: general]
-- **Subagent C (审查)**：两阶段审查通过。发现 2 个轻微问题：测试命名不准确、缺少 read_file 越界测试
-- **Subagent D (修复)**：重命名测试 + 添加 read_file 越界测试
-- **审查修复 commit**：`efd84c2` — fix: T8 review [subagent: general]
-- **验证**：`pytest tests/test_guardrail.py -v` → 10/10 passed
-- **文件**：`src/guardrail/guardrail.py`, `tests/test_guardrail.py`
+- **Subagent A (RED)**：写 `tests/test_analyzer.py`，7 个测试
+- **RED commit**：`9b44c72` — test: add T10 FeedbackAnalyzer tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 analyzer.py + classifier.py
+- **GREEN commit**：`a7f972d` — feat: add FeedbackAnalyzer and FailureClassifier (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。2 个 LOW 问题：缺少 summary/details 断言、缺少 fallback 测试
+- **Subagent D (修复)**：补充 summary/details 断言 + 添加 fallback 测试
+- **审查修复 commit**：`75b1c41` — fix: T10 review [subagent: general]
+- **验证**：`pytest tests/test_analyzer.py -v` → 8/8 passed
+- **文件**：`src/feedback/analyzer.py`, `src/feedback/classifier.py`, `tests/test_analyzer.py`
+
+### 2026-07-08 — Task 12: RetryPolicy 决策引擎 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/retry`（从 feature/analyzer 分支，继承 T10）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_retry_policy.py`，12 个测试
+- **RED commit**：`42cd504` — test: add T12 RetryPolicy tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/retry_policy.py`
+- **GREEN commit**：`c548b59` — feat: add RetryPolicy decision engine (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。2 个 MINOR：缺少 docstring、缺少 retry_count > max 测试
+- **Subagent D (修复)**：添加 docstring + retry_count > max 测试
+- **审查修复 commit**：`fb114f2` — fix: T12 review [subagent: general]
+- **验证**：`pytest tests/test_retry_policy.py -v` → 13/13 passed
+- **文件**：`src/feedback/retry_policy.py`, `tests/test_retry_policy.py`
+
+### 2026-07-08 — Task 13: FeedbackLoop 总成 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/feedback-loop`（从 feature/analyzer 分支，含 T10+T11+T12）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_feedback_loop.py`，7 个测试
+- **RED commit**：`761c432` — test: add T13 FeedbackLoop tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/loop.py`
+- **Subagent C (审查修复)**：修复 guardrail_block 测试逻辑错误（护栏在 dispatch 前）、移除未用 import
+- **GREEN commit**：`c308bd1` — feat: add FeedbackLoop orchestrator (GREEN) [subagent: general]
+- **验证**：`pytest tests/test_feedback_loop.py -v` → 7/7 passed
+- **文件**：`src/feedback/loop.py`, `tests/test_feedback_loop.py`
