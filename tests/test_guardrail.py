@@ -44,10 +44,16 @@ def test_relative_path_resolves_to_workspace():
     assert result == GuardResult.PASS
 
 
-def test_read_file_passes_for_any_type():
+def test_read_file_inside_workspace_passes():
     guard = Guardrail(workspace="/tmp", blacklist=[], confirm_list=[])
     result = guard.check(ToolCall(name="read_file", args={"path": "file.py"}))
     assert result == GuardResult.PASS
+
+
+def test_read_file_outside_workspace_blocks():
+    guard = Guardrail(workspace="/tmp/ws", blacklist=[], confirm_list=[])
+    result = guard.check(ToolCall(name="read_file", args={"path": "/etc/passwd"}))
+    assert result == GuardResult.BLOCK
 
 
 def test_non_file_tools_pass():
