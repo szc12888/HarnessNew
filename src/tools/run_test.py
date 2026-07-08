@@ -19,6 +19,7 @@ class RunTestTool(Tool):
             "properties": {
                 "command": {"type": "string", "description": "Test command to run"},
                 "cwd": {"type": "string", "description": "Working directory (optional)"},
+                "timeout": {"type": "integer", "description": "Timeout in seconds (optional)"},
             },
             "required": ["command"],
         }
@@ -26,6 +27,7 @@ class RunTestTool(Tool):
     def execute(self, params: dict) -> ToolResult:
         command = params["command"]
         cwd = params.get("cwd", ".")
+        timeout = params.get("timeout", 120)
         try:
             result = subprocess.run(
                 command,
@@ -33,11 +35,13 @@ class RunTestTool(Tool):
                 cwd=cwd,
                 capture_output=True,
                 text=True,
-                timeout=120,
+                timeout=timeout,
             )
             output = result.stdout + result.stderr
             if result.returncode == 0:
                 return ToolResult(status=ToolStatus.SUCCESS, data=output)
             return ToolResult(status=ToolStatus.ERROR, error=output)
+        except subprocess.TimeoutExpired:
+            return ToolResult(status=ToolStatus.ERROR, error=f"Command timed out after 120s")
         except Exception as e:
             return ToolResult(status=ToolStatus.ERROR, error=str(e))

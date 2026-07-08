@@ -39,5 +39,7 @@ class ReadFileTool(Tool):
             return ToolResult(status=ToolStatus.SUCCESS, data=content)
         except FileNotFoundError:
             return ToolResult(status=ToolStatus.ERROR, error=f"File not found: {path}")
+        except PermissionError:
+            return ToolResult(status=ToolStatus.ERROR, error=f"Permission denied: {path}")
         except Exception as e:
             return ToolResult(status=ToolStatus.ERROR, error=str(e))

@@ -40,7 +40,9 @@ class ShellTool(Tool):
                 text=True,
                 timeout=timeout,
             )
-            output = result.stdout + result.stderr
+            output = result.stdout
+            if result.stderr:
+                output += "\n[stderr]\n" + result.stderr
             if result.returncode == 0:
                 return ToolResult(status=ToolStatus.SUCCESS, data=output)
             return ToolResult(status=ToolStatus.ERROR, error=output)

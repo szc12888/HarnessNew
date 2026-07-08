@@ -31,7 +31,9 @@ class WriteFileTool(Tool):
         start = params.get("start_line")
         end = params.get("end_line")
         try:
-            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            parent = os.path.dirname(path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
             if start is not None and os.path.exists(path):
                 with open(path, "r", encoding="utf-8") as f:
                     lines = f.readlines()
@@ -39,7 +41,9 @@ class WriteFileTool(Tool):
                 end_idx = end if end is not None else start
                 before = lines[:start_idx]
                 after = lines[end_idx:]
-                new_lines = before + [content + "\n"] + after
+                if not content.endswith("\n"):
+                    content += "\n"
+                new_lines = before + [content] + after
                 with open(path, "w", encoding="utf-8") as f:
                     f.writelines(new_lines)
             else:
