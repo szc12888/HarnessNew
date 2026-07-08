@@ -229,3 +229,15 @@
 - **审查修复 commit**：`fb114f2` — fix: T12 review [subagent: general]
 - **验证**：`pytest tests/test_retry_policy.py -v` → 13/13 passed
 - **文件**：`src/feedback/retry_policy.py`, `tests/test_retry_policy.py`
+
+### 2026-07-08 — Task 13: FeedbackLoop 总成 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/feedback-loop`（从 feature/analyzer 分支，含 T10+T11+T12）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_feedback_loop.py`，7 个测试
+- **RED commit**：`761c432` — test: add T13 FeedbackLoop tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/loop.py`
+- **Subagent C (审查修复)**：修复 guardrail_block 测试逻辑错误（护栏在 dispatch 前）、移除未用 import
+- **GREEN commit**：`c308bd1` — feat: add FeedbackLoop orchestrator (GREEN) [subagent: general]
+- **验证**：`pytest tests/test_feedback_loop.py -v` → 7/7 passed
+- **文件**：`src/feedback/loop.py`, `tests/test_feedback_loop.py`

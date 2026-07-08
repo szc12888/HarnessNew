@@ -2048,7 +2048,7 @@ git commit -m "feat: add RetryPolicy with 5-branch decision engine [subagent: ge
   - `analyze(result: ToolResult, tool_name: str) -> StructuredFeedback`
   - `decide(category: FailureCategory, retry_count: int) -> RetryDecision`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_feedback_loop.py
@@ -2111,13 +2111,13 @@ class TestFeedbackLoop:
         assert "AssertionError" in feedback.details
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_feedback_loop.py -v
 ```
 
-- [ ] **Step 3: 实现 FeedbackLoop 总成**
+- [x] **Step 3: 实现 FeedbackLoop 总成**
 
 ```python
 # src/feedback/loop.py
@@ -2149,13 +2149,13 @@ class FeedbackLoop:
         return self._retry_policy.decide(category, retry_count)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_feedback_loop.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/feedback/loop.py tests/test_feedback_loop.py
