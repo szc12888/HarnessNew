@@ -14,7 +14,10 @@ class OpenAIProvider(LLMProvider):
         self._max_tokens = max_tokens
 
     def chat(self, messages: list[Message], tools: list[ToolSchema]) -> ChatResponse:
-        msgs = [{"role": m.role, "content": m.content} for m in messages]
+        msgs = []
+        for m in messages:
+            role = m.role if m.role != "tool" else "assistant"
+            msgs.append({"role": role, "content": m.content})
         kwargs = {
             "model": self._model,
             "messages": msgs,

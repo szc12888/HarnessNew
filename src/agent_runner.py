@@ -103,9 +103,8 @@ class AgentRunner:
 
     def _store_tool_result(self, action, result):
         history = self._session.load("history") or []
-        history.append({"role": "assistant", "content": f"Tool {action.name} executed.", "tool_call": {"name": action.name, "args": action.args}})
         status = "成功" if result.status.value == "success" else "失败"
-        history.append({"role": "tool", "content": f"[{status}] {result.data or result.error}"})
+        history.append({"role": "assistant", "content": f"Tool {action.name} executed. Result: [{status}] {result.data or result.error}"})
         self._session.save("history", history)
 
     def _build_tool_schemas(self) -> list[ToolSchema]:
