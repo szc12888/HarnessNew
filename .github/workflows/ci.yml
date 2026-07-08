@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/harness-core]
+    branches: [main, feature/*]
   pull_request:
     branches: [main]
 

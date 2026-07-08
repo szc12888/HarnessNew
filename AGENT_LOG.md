@@ -201,3 +201,17 @@
 - **审查修复 commit**：`d878dfa` — fix: T7 review [subagent: general]
 - **验证**：`pytest tests/test_tool_dispatcher.py -v` → 6/6 passed
 - **文件**：`src/tools/base.py`, `src/tools/dispatcher.py`, `tests/test_tool_dispatcher.py`
+
+### 2026-07-08 — Task 8: Guardrail 护栏 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/guardrail`（独立 worktree，从 feature/harness-core 分支）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_guardrail.py`，9 个测试
+- **RED commit**：`d463ba7` — test: add T8 Guardrail tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/guardrail/guardrail.py`
+- **GREEN commit**：`e40da3e` — feat: add Guardrail with blacklist, confirm list, and path sandbox (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。发现 2 个轻微问题：测试命名不准确、缺少 read_file 越界测试
+- **Subagent D (修复)**：重命名测试 + 添加 read_file 越界测试
+- **审查修复 commit**：`efd84c2` — fix: T8 review [subagent: general]
+- **验证**：`pytest tests/test_guardrail.py -v` → 10/10 passed
+- **文件**：`src/guardrail/guardrail.py`, `tests/test_guardrail.py`
