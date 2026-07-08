@@ -2,6 +2,8 @@ import keyring
 import sys
 import os
 import json
+import base64
+import hashlib
 from pathlib import Path
 from src.core.config import load_config
 from src.core.types import Message
@@ -26,6 +28,27 @@ KEYRING_USERNAME = "api_key"
 _KEY_FILE = Path.home() / ".coding_agent_key"
 
 
+def _machine_key() -> bytes:
+    """基于机器名生成固定密钥（非完美安全，但比明文好）"""
+    import socket
+    machine = socket.gethostname()
+    return hashlib.sha256(machine.encode()).digest()
+
+
+def _xor_encrypt(data: str) -> str:
+    key = _machine_key()
+    raw = data.encode("utf-8")
+    enc = bytes(b ^ key[i % len(key)] for i, b in enumerate(raw))
+    return base64.b64encode(enc).decode("ascii")
+
+
+def _xor_decrypt(data: str) -> str:
+    key = _machine_key()
+    enc = base64.b64decode(data)
+    dec = bytes(b ^ key[i % len(key)] for i, b in enumerate(enc))
+    return dec.decode("utf-8")
+
+
 def get_api_key() -> str | None:
     try:
         key = keyring.get_password(KEYRING_SERVICE, KEYRING_USERNAME)
@@ -35,7 +58,7 @@ def get_api_key() -> str | None:
         pass
     if _KEY_FILE.exists():
         try:
-            return _KEY_FILE.read_text(encoding="utf-8").strip()
+            return _xor_decrypt(_KEY_FILE.read_text(encoding="utf-8").strip())
         except Exception:
             pass
     return None
@@ -50,7 +73,7 @@ def set_api_key(key: str) -> None:
         pass
     if not saved:
         try:
-            _KEY_FILE.write_text(key, encoding="utf-8")
+            _KEY_FILE.write_text(_xor_encrypt(key), encoding="utf-8")
             _KEY_FILE.chmod(0o600)
         except Exception:
             pass
