@@ -175,3 +175,16 @@
 - **审查修复 commit**：`3b1b7f4` — fix: T5 review [subagent: general]
 - **验证**：`pytest tests/test_action_parser.py -v` → 5/5 passed
 - **文件**：`src/llm/parser.py`, `tests/test_action_parser.py`
+
+### 2026-07-08 — Task 6: MemoryStore (RED → GREEN → REVIEW)
+
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_memory.py`，7 个测试
+- **RED commit**：`df789fd` — test: add T6 MemoryStore tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 store.py, session_memory.py, project_memory.py
+- **GREEN commit**：`d18f225` — feat: add MemoryStore ABC, SessionMemory and ProjectMemory (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。发现 5 个问题：空 JSON 文件崩溃、缺少 delete/load-missing 测试、持久化未验证重载、冗余 os.makedirs
+- **Subagent D (修复)**：空 JSON try/except 保护、新增 2 个测试、验证重载持久化、移除冗余代码
+- **审查修复 commit**：`db09b18` — fix: T6 review [subagent: general]
+- **验证**：`pytest tests/test_memory.py -v` → 9/9 passed
+- **文件**：`src/memory/store.py`, `src/memory/session_memory.py`, `src/memory/project_memory.py`, `tests/test_memory.py`

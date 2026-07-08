@@ -745,7 +745,7 @@ git commit -m "feat: add ActionParser [subagent: general]"
   - `SessionMemory` - 内存 dict，存储会话对话历史
   - `ProjectMemory` - JSON 文件持久化，存储项目约定/决策
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_memory.py
@@ -816,13 +816,13 @@ def test_project_memory_list_keys():
         assert set(mem.list_keys()) == {"a", "b"}
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_memory.py -v
 ```
 
-- [ ] **Step 3: 实现 MemoryStore**
+- [x] **Step 3: 实现 MemoryStore**
 
 ```python
 # src/memory/store.py
@@ -910,13 +910,13 @@ class ProjectMemory(MemoryStore):
         self._flush()
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_memory.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/memory/ tests/test_memory.py
