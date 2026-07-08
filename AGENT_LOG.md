@@ -50,3 +50,79 @@
   - 阶段五（T18-T20）：交付 — 机制演示测试、CI + Docker + README、全量测试验证
 - **依赖与并行**：T2-T3 并行；T4-T8 并行（T2 后）；T10-T12 并行；T18-T19 并行
 - **自审通过**：无 TBD/TODO、类型一致、覆盖 SPEC 全部要求
+
+---
+
+## 2026-07-08 09:05 阶段二：Subagent-Driven Development
+
+### 09:05 — git init + subagent-driven-development 技能启动
+
+- **技能**：`superpowers:subagent-driven-development`
+- **git**：`git init`，初始 commit `9ef8f63`（SPEC + PLAN + AGENT_LOG + .gitignore）
+- **人工干预**：用户确认选 subagent-driven 模式；CI 配置从 T19 提前到 T1（脚手架阶段创建 `.github/workflows/ci.yml`）
+
+### 09:06 — using-git-worktrees 技能启动
+
+- **技能**：`superpowers:using-git-worktrees`
+- **worktree**：`git worktree add .worktrees/feature-harness-core -b feature/harness-core`
+- **路径**：`D:\Programs\opencodeProject\myAngent_new\.worktrees\feature-harness-core`
+- **状态**：worktree 就绪，等待 T1 派发
+
+### 09:08 — Task 1 派发（已回退）⚠️
+
+- **BASE**：`9ef8f63`
+- **内容**：项目脚手架（pyproject.toml、config.yaml、目录结构、.gitignore、CI 配置）
+- **状态**：T1 实现完成（commit `2271c7e`），但**遗漏了冷启动验证**，已 `git reset --hard 9ef8f63` 回退
+- **教训**：上一次项目的核心教训之一就是"冷启动验证没做"，这次又跳过了。通用要求 §4.5 必须在正式实现前用另一个 agent 验证 SPEC+PLAN，不能跳过
+
+### 09:10 — 冷启动验证（人工操作）
+
+- **操作**：用户手动用另一个 agent（Kimi K2.7 Code），仅凭 SPEC.md + PLAN.md 尝试实现 2-3 个 task
+- **Session 导出**：`export/session-ses_0c0b.md`
+- **冷启动 agent 发现的问题**：
+  1. **T4 测试内部矛盾**（关键发现）：`test_mock_provider_raises_when_exhausted` 期望 `IndexError`，而 `test_mock_provider_returns_empty_for_no_responses` 期望返回空 `ChatResponse`，实现代码匹配后者。两个测试无法同时通过。
+  2. **T5 检查通过**：ActionParser 测试与实现一致，无矛盾。
+- **SPEC/PLAN 修订**：删除 T4 的矛盾测试 `test_mock_provider_raises_when_exhausted`（实现返回空 `ChatResponse` 更合理，保持一致）
+- **教训**：冷启动验证的价值被证实——一个全新 agent 在 PLAN 给出的代码中发现了内部矛盾，而主 agent 在 brainstorming 时默认"测试和实现一致"就通过了。
+
+### 09:15 — Task 1: 项目脚手架（实现）
+
+- **技能**：`subagent-driven-development`
+- **subagent 类型**：general
+- **commit**：`ce8540f` feat: add project scaffolding with CI config [subagent: general]
+- **验证**：`import src` OK，`pip install -e ".[dev]"` 成功
+- **人工干预**：
+  - CI 去掉了 `build-docker` job（无 Dockerfile 时会失败），改为仅 `unit-test`
+  - 推送远程：`git push -u origin feature/harness-core`
+  - 远程：`https://github.com/szc12888/HarnessNew.git`
+- **产出**：pyproject.toml、config.yaml、目录结构、.gitignore、.github/workflows/ci.yml
+
+### 09:20 — Task 2: 核心数据类型（RED）
+
+- **技能**：`subagent-driven-development`
+- **subagent 类型**：general（手动写入 test 文件，非 subagent）
+- **RED 步骤**：
+  - 写 `tests/test_types.py` → `pytest` 报 `ModuleNotFoundError`（预期）
+  - commit `0c8aa85` → 推送远程
+- **发现**：CI 未触发，因 `on.push.branches` 只含 `main`
+- **修复**：CI 配置改为 `[main, feature/harness-core]` → commit `04d4a2f` → 推送
+
+### 09:25 — Task 2: 核心数据类型（GREEN）
+
+- **RED commit**：`0c8aa85` — 仅测试文件，Action 失败
+- **GREEN commit**：`0467ae3` — 实现 `src/core/types.py`，10/10 passed
+- **验证**：`pytest tests/test_types.py -v` → 10 passed
+- **推送**：远程 Action 应显示红→绿过程
+
+### 2026-07-08 审查 — Task 2: 测试断言补全
+
+- **技能**：`using-superpowers`
+- **触发**：用户要求 review T2 代码
+- **审查发现**：
+  1. `test_feedback_creation` 只断言 `category`，未验证 `summary`/`details`
+  2. `test_retry_decision_creation` 只断言 `action`，未验证 `reason`/`max_retries`
+  3. `test_structured_feedback_creation` 只断言 `status`，未验证 `type`/`summary`/`details`/`suggestion`
+  4. 缺少 `ToolCall` 默认 factory 测试（`ToolCall(name="test")` 应返回 `args={}`）
+- **修复**：补全上述 4 处断言，新增 `test_tool_call_default_factory`
+- **commit**：`94f1456` fix: complete T2 test assertions and add default factory test [subagent: general]
+- **验证**：`pytest tests/test_types.py -v` → 11/11 passed
