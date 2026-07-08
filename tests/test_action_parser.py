@@ -39,3 +39,13 @@ def test_parse_multiple_tool_calls_returns_first():
     result = parser.parse(response)
     assert isinstance(result, ToolCall)
     assert result.name == "read_file"
+    assert result.args == {"path": "a.py"}
+
+
+def test_parse_response_with_none_tool_calls():
+    parser = ActionParser()
+    response = ChatResponse(content="hello", tool_calls=None)
+    result = parser.parse(response)
+    assert isinstance(result, Message)
+    assert result.role == "assistant"
+    assert result.content == "hello"
