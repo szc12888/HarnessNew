@@ -108,7 +108,15 @@ async function loadConfig() {
 async function loadMemory() {
   const r = await fetch('/api/memory');
   const d = await r.json();
-  alert('项目记忆: ' + JSON.stringify(d.keys));
+  const items = d.items || {};
+  const keys = Object.keys(items);
+  if (keys.length === 0) {
+    addMsg('项目记忆为空', 'bot');
+  } else {
+    let text = '项目记忆：\n';
+    keys.forEach(k => { text += `  ${k}: ${items[k]}\n`; });
+    addMsg(text, 'bot');
+  }
 }
 
 async function stopSession() {
@@ -164,16 +172,17 @@ def create_app(workspace: str | None = None, config_path: str = "config.yaml") -
     def memory_route():
         agent, _ = _get_agent()
         if agent is None:
-            return jsonify({"keys": []})
-        pm = agent._context_builder._project
+            return jsonify({"items": {}})
+        pm = agent.project_memory
         keys = pm.list_keys()
-        return jsonify({"keys": keys})
+        items = {k: pm.load(k) for k in keys}
+        return jsonify({"items": items})
 
     @app.route("/api/memory/clear", methods=["POST"])
     def memory_clear_route():
         agent, _ = _get_agent()
         if agent is not None:
-            pm = agent._context_builder._project
+            pm = agent.project_memory
             for k in pm.list_keys():
                 pm.delete(k)
         return jsonify({"status": "cleared"})

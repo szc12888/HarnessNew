@@ -70,7 +70,7 @@ class TestMemoryRoute:
         resp = client.get("/api/memory")
         assert resp.status_code == 200
         data = resp.get_json()
-        assert data["keys"] == []
+        assert data["items"] == {}
 
     def test_memory_clear(self, client):
         resp = client.post("/api/memory/clear")

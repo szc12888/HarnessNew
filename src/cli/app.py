@@ -124,13 +124,13 @@ def handle_command(text: str, agent) -> str | None:
 
     if cmd == "/memory":
         if len(parts) > 1 and parts[1] == "--clear":
-            if agent and hasattr(agent, '_context_builder'):
-                pm = agent._context_builder._project
+            if agent and hasattr(agent, 'project_memory'):
+                pm = agent.project_memory
                 for key in pm.list_keys():
                     pm.delete(key)
             return "Project memory cleared."
-        if agent and hasattr(agent, '_context_builder'):
-            pm = agent._context_builder._project
+        if agent and hasattr(agent, 'project_memory'):
+            pm = agent.project_memory
             keys = pm.list_keys()
             if not keys:
                 return "Project memory is empty."

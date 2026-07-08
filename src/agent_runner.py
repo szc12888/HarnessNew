@@ -29,6 +29,10 @@ class AgentRunner:
         self._max_iterations = max_iterations
         self._stop = False
 
+    @property
+    def project_memory(self):
+        return self._context_builder._project
+
     def stop(self):
         self._stop = True
 
