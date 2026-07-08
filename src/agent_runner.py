@@ -1,4 +1,4 @@
-from src.core.types import ToolCall, Message, RetryAction, GuardResult
+from src.core.types import Message, RetryAction, GuardResult
 from src.llm.provider import LLMProvider, ChatResponse, ToolSchema
 from src.llm.parser import ActionParser
 from src.tools.dispatcher import ToolDispatcher
@@ -63,7 +63,12 @@ class AgentRunner:
             elif decision.action in (RetryAction.RETRY, RetryAction.AUTO_FIX):
                 retry_count += 1
                 feedback = self._feedback_loop.build_feedback(result, action.name)
-                user_input = self._build_retry_prompt(feedback)
+                user_input = (
+                    f"Feedback: {feedback.summary}\n"
+                    f"Details: {feedback.details}\n"
+                    f"Suggestion: {feedback.suggestion}\n\n"
+                    f"Please fix the issue and try again."
+                )
                 continue
             elif decision.action == RetryAction.HITL:
                 return f"Need human input: {decision.reason}"
@@ -87,14 +92,3 @@ class AgentRunner:
                 parameters=tool.parameters,
             ))
         return schemas
-
-    def _build_retry_prompt(self, feedback) -> str:
-        return (
-            f"Feedback from previous action:\n"
-            f"Status: {feedback.status}\n"
-            f"Type: {feedback.type}\n"
-            f"Summary: {feedback.summary}\n"
-            f"Details: {feedback.details}\n"
-            f"Suggestion: {feedback.suggestion}\n\n"
-            f"Please fix the issue and try again."
-        )
