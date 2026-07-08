@@ -57,3 +57,32 @@ class TestFeedbackFormatter:
         assert result.type == "guardrail_block"
         assert result.summary == "Guardrail blocked"
         assert "blocked" in result.suggestion.lower()
+        assert result.details == "Command 'rm -rf /' is blocked"
+
+    def test_format_lint_error(self):
+        formatter = FeedbackFormatter()
+        feedback = Feedback(
+            category=FailureCategory.LINT_ERROR,
+            summary="Lint error",
+            details="E501 line too long",
+        )
+        result = formatter.format(feedback)
+        assert result.status == "error"
+        assert result.type == "lint_error"
+        assert result.summary == "Lint error"
+        assert result.details == "E501 line too long"
+        assert "lint" in result.suggestion.lower()
+
+    def test_format_permission_error(self):
+        formatter = FeedbackFormatter()
+        feedback = Feedback(
+            category=FailureCategory.PERMISSION_ERROR,
+            summary="Permission denied",
+            details="PermissionError: access denied",
+        )
+        result = formatter.format(feedback)
+        assert result.status == "error"
+        assert result.type == "permission_error"
+        assert result.summary == "Permission denied"
+        assert result.details == "PermissionError: access denied"
+        assert "permission" in result.suggestion.lower()
