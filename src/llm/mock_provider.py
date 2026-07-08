@@ -3,8 +3,8 @@ from src.core.types import Message
 
 
 class MockProvider(LLMProvider):
-    def __init__(self, responses: list[ChatResponse] | None = None):
-        self._responses = responses or []
+    def __init__(self, mock_responses: list[ChatResponse] | None = None):
+        self._responses = mock_responses or []
         self._index = 0
 
     def chat(self, messages: list[Message], tools: list[ToolSchema]) -> ChatResponse:

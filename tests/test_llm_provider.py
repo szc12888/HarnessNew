@@ -1,6 +1,6 @@
 import pytest
 
-from src.core.types import ToolCall, Message
+from src.core.types import ToolCall
 from src.llm.provider import LLMProvider, ChatResponse, ToolSchema
 from src.llm.mock_provider import MockProvider
 
@@ -33,13 +33,13 @@ def test_tool_schema():
     assert ts.function_name == "read_file"
 
 
-def test_mock_provider_returns_preset_responses():
+def test_mock_provider_returns_preset_mock_responses():
     tool_call_resp = ChatResponse(
         content="",
         tool_calls=[ToolCall(name="read_file", args={"path": "test.py"})],
     )
     text_resp = ChatResponse(content="hello")
-    provider = MockProvider(responses=[tool_call_resp, text_resp])
+    provider = MockProvider(mock_responses=[tool_call_resp, text_resp])
 
     first = provider.chat([], [])
     assert first.tool_calls is not None
@@ -50,14 +50,18 @@ def test_mock_provider_returns_preset_responses():
     assert second.content == "hello"
     assert second.tool_calls is None
 
+    result3 = provider.chat([], [])
+    assert result3.content == ""
+    assert result3.tool_calls is None
 
-def test_mock_provider_returns_empty_for_no_responses():
-    provider = MockProvider(responses=[])
+
+def test_mock_provider_returns_empty_for_no_mock_responses():
+    provider = MockProvider(mock_responses=[])
     result = provider.chat([], [])
     assert result.content == ""
     assert result.tool_calls is None
 
 
 def test_mock_provider_tool_schema():
-    provider = MockProvider(responses=[])
+    provider = MockProvider(mock_responses=[])
     assert provider.tool_schema() == []
