@@ -11,6 +11,8 @@ from src.webui.app import create_app
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("MY_AGENT_API_KEY", raising=False)
+    monkeypatch.setattr("src.webui.app.get_api_key", lambda: None)
     app = create_app(workspace=str(tmp_path))
     app.testing = True
     return app
@@ -54,7 +56,9 @@ class TestConfigRoute:
         body = resp.data.decode()
         assert "sk-" not in body
 
-    def test_config_set_key(self, client):
+    def test_config_set_key(self, client, monkeypatch):
+        captured = {}
+        monkeypatch.setattr("src.webui.app.set_api_key", lambda k: captured.update(key=k))
         resp = client.post("/api/config", json={"api_key": "sk-test-123"})
         assert resp.status_code == 200
         data = resp.get_json()

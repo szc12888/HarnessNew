@@ -202,6 +202,96 @@
 - **验证**：`pytest tests/test_tool_dispatcher.py -v` → 6/6 passed
 - **文件**：`src/tools/base.py`, `src/tools/dispatcher.py`, `tests/test_tool_dispatcher.py`
 
+### 2026-07-08 — Task 8: Guardrail 护栏 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/guardrail`（从 feature/harness-core 分支）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_guardrail.py`，黑名单/确认列表/路径沙箱测试
+- **RED commit**：`d463ba7` — test: add T8 Guardrail tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/guardrail/guardrail.py`（黑名单→BLOCK、确认列表→NEED_CONFIRM、路径越界→BLOCK）
+- **GREEN commit**：`e40da3e` — feat: add Guardrail with blacklist, confirm list, and path sandbox (GREEN) [subagent: general]
+- **Subagent C (审查修复)**：重命名 `test_read_file_passes_for_any_type` → `test_read_file_inside_workspace_passes`，新增 `test_read_file_outside_workspace_blocks`
+- **审查修复 commit**：`efd84c2` — fix: T8 review - rename test, add read_file outside workspace test [subagent: general]
+- **CI 修复**：`bae4603` 扩展 branch 触发为 `feature/*`；后续 `dcf4c5f`/`d277329`/`14e38da` 加固路径穿越检查（兄弟目录绕过）
+- **合并**：`3276f36` Merge branch 'feature/guardrail' into feature/harness-core
+- **验证**：`pytest tests/test_guardrail.py -v` → 11/11 passed
+- **文件**：`src/guardrail/guardrail.py`, `tests/test_guardrail.py`
+
+### 2026-07-08 — Task 9: 四个具体工具 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/tools`（从 feature/harness-core 分支）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_tools.py`，4 个测试类 11 个测试（ReadFile/WriteFile/Shell/RunTest）
+- **RED commit**：`d5e50a7` — test: add T9 four tools tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 read_file.py, write_file.py, shell.py, run_test.py
+- **Subagent C (审查修复)**：修复 Windows 兼容（pwd→cd, --rootdir）、双换行、TimeoutExpired、stderr 分隔符、PermissionError、可配置 timeout
+- **GREEN commit**：`5b70c63` — feat: add four tools (GREEN) [subagent: general]
+- **审查修复 commit**：`ce94324` — fix: T9 review [subagent: general]
+- **文档 commit**：`a673d96` — docs: update AGENT_LOG and PLAN.md for T9 completion
+- **验证**：`pytest tests/test_tools.py -v` → 11/11 passed
+- **文件**：`src/tools/read_file.py`, `src/tools/write_file.py`, `src/tools/shell.py`, `src/tools/run_test.py`, `tests/test_tools.py`
+
+### 2026-07-08 — Task 10: FeedbackAnalyzer + FailureClassifier (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/analyzer`（从 feature/harness-core 分支）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_analyzer.py`，7 个测试
+- **RED commit**：`9b44c72` — test: add T10 FeedbackAnalyzer tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/analyzer.py` + `src/feedback/classifier.py`
+- **GREEN commit**：`a7f972d` — feat: add FeedbackAnalyzer and FailureClassifier (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查通过。2 个 LOW：缺少 summary/details 断言、缺少 fallback 测试
+- **Subagent D (修复)**：补充 summary/details 断言 + 添加 `test_unknown_tool_error_fallback`
+- **审查修复 commit**：`75b1c41` — fix: T10 review [subagent: general]
+- **文档 commit**：`7aec6ca` — docs: update AGENT_LOG and PLAN.md for T10 completion
+- **验证**：`pytest tests/test_analyzer.py -v` → 8/8 passed
+- **文件**：`src/feedback/analyzer.py`, `src/feedback/classifier.py`, `tests/test_analyzer.py`
+
+### 2026-07-08 — Task 11: FeedbackFormatter (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/formatter`（从 feature/analyzer 分支，继承 T10）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_formatter.py`，4 个测试
+- **RED commit**：`324fd94` — test: add T11 FeedbackFormatter tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/formatter.py`
+- **GREEN commit**：`05757f0` — feat: add FeedbackFormatter (GREEN) [subagent: general]
+- **Subagent C (审查)**：2 个问题：缺少 LINT_ERROR/PERMISSION_ERROR 测试（MEDIUM）、缺少 details 断言（LOW）
+- **Subagent D (修复)**：添加 2 个分类测试 + details 断言
+- **审查修复 commit**：`afdf951` — fix: T11 review [subagent: general]
+- **文档 commit**：`00be0f1` — docs: update AGENT_LOG and PLAN.md for T11 completion
+- **验证**：`pytest tests/test_formatter.py -v` → 6/6 passed
+- **文件**：`src/feedback/formatter.py`, `tests/test_formatter.py`
+
+### 2026-07-08 — Task 12: RetryPolicy 决策引擎 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/retry`（从 feature/analyzer 分支，继承 T10）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_retry_policy.py`，12 个测试覆盖 5 种决策 + 边界
+- **RED commit**：`42cd504` — test: add T12 RetryPolicy tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/retry_policy.py`（纯代码决策引擎，无 LLM）
+- **GREEN commit**：`c548b59` — feat: add RetryPolicy decision engine (GREEN) [subagent: general]
+- **Subagent C (审查)**：2 个 MINOR：缺少 docstring、缺少 retry_count > max 测试
+- **Subagent D (修复)**：添加 docstring + `test_retry_count_exceeds_max`
+- **审查修复 commit**：`fb114f2` — fix: T12 review [subagent: general]
+- **文档 commit**：`d358cc3` — docs: update AGENT_LOG and PLAN.md for T12 completion
+- **合并**：`07d1adf` merge: integrate feature/retry (T12) into feature/analyzer
+- **验证**：`pytest tests/test_retry_policy.py -v` → 13/13 passed
+- **文件**：`src/feedback/retry_policy.py`, `tests/test_retry_policy.py`
+
+### 2026-07-08 — Task 13: FeedbackLoop 总成 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/feedback-loop`（从 feature/analyzer 分支，含 T10+T11+T12 合并）
+- **技能**：`subagent-driven-development`
+- **合并准备**：`feature/formatter` fast-forward 合入 `feature/analyzer`；`feature/retry` 合入（AGENT_LOG/PLAN 冲突，`git checkout --theirs` 解决后 `07d1adf` 提交）
+- **Subagent A (RED)**：写 `tests/test_feedback_loop.py`，7 个测试
+- **RED commit**：`761c432` — test: add T13 FeedbackLoop tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/feedback/loop.py`，集成 Analyzer+Classifier+Formatter+RetryPolicy
+- **Subagent C (审查修复)**：修复 `test_process_guardrail_block_returns_hitl` 逻辑错误（护栏在 dispatch 前拦截，FeedbackLoop 不会收到 GUARDRAIL_BLOCK）→ 替换为 `test_process_unknown_tool_error_returns_retry`；移除未用 import `ChatResponse`/`Message`
+- **GREEN commit**：`c308bd1` — feat: add FeedbackLoop orchestrator (GREEN) [subagent: general]
+- **文档 commit**：`ea71cbe` — docs: update AGENT_LOG and PLAN.md for T13 completion
+- **合并**：`7f9b316` merge: integrate feature/feedback-loop (T10-T13) into feature/harness-core
+- **验证**：`pytest tests/test_feedback_loop.py -v` → 7/7 passed
+- **文件**：`src/feedback/loop.py`, `tests/test_feedback_loop.py`
+
 ### 2026-07-08 — Task 14: ContextBuilder (RED → GREEN → REVIEW)
 
 - **Worktree**：`feature/context`（从 feature/harness-core 分支）
@@ -278,3 +368,117 @@
 - **文件**：`SPEC_PROCESS.md`（新建）、`AGENT_LOG.md`（追加 T16-T20）、`PLAN.md`（标记 T16-T20 完成）
 - **commit**：TBD（将在 T20 完成后提交）
 - **内容**：SPEC_PROCESS 记录 brainstorming 过程、关键迭代、AI 建议接受/拒绝、反思
+
+---
+
+## 2026-07-08 14:00+ 阶段三：T20 后 Bug 修复与功能加固
+
+> T20 全量验证通过后，用户实测 CLI 发现多个运行时缺陷。以下为 export/session-ses_0c02.md 记录的修复过程。
+
+### 14:00 — save_memory 工具 + project_memory 路径修复
+
+- **问题**：`memory/project.json` 永远为 `{}`——`ProjectMemory` 被创建但无任何代码写入；且默认路径相对 CWD，污染用户工作目录
+- **修复**：
+  1. 新增 `src/tools/save_memory.py`（`SaveMemoryTool`，让 agent 可存项目约定/决策）
+  2. `src/memory/project_memory.py` 默认路径改为包安装目录（`_default_path()`），不再污染 CWD
+  3. `src/cli/app.py` 注册 `SaveMemoryTool`，`src/context/builder.py` 系统提示新增 `save_memory` 工具说明
+- **commit**：`b4c9b74` — feat: add save_memory tool, fix project_memory default path to package dir [subagent: general]
+- **验证**：`pytest tests/ -v` → 147/147 passed
+- **教训**：记忆机制不能只实现存储层，必须有写入入口（工具）才能形成闭环
+
+### 14:10 — 用户实测暴露 6 个运行时 Bug（RED）
+
+- **触发**：用户实测后严厉指出"一堆 bug，你有没有保存上一轮的输出再喂给 ai 呢，你有没有写强制打断的命令呢"
+- **自查发现的 6 个缺陷**：
+  1. 对话历史未回灌 LLM（`AgentRunner.run` 每轮重算 context 但历史存储与 ContextBuilder 未对齐）
+  2. 无 Ctrl+C 强制中断（`KeyboardInterrupt` 直接崩）
+  3. HITL 确认无交互入口（`NEED_CONFIRM` 返回字符串后无 Y/N 处理）
+  4. 工具结果反馈格式不利于 LLM 理解
+  5. `/stop` 未真正清空会话标志
+  6. 无当前路径提示
+- **RED commit**：`a771012` — test: add failing tests for 6 agent bugs (RED) [subagent: general]
+
+### 14:20 — 6 个 Bug 修复（GREEN）
+
+- **commit**：`175f684` — fix: Ctrl+C interrupt, HITL confirmation, /stop flag, tool result feedback, path prompt (GREEN) [subagent: general]
+- **内容**：
+  1. `agent_runner.py`：Ctrl+C 捕获→优雅停止；HITL 返回时提示 Y/N；工具结果以"成功/失败 + 预览"格式回灌
+  2. `cli/app.py`：HITL 确认交互；`/stop` 清空标志；输入提示显示工作目录
+  3. `context/builder.py`：历史对齐
+- **验证**：测试转绿
+
+### 14:30 — LLM Provider 容错与参数修复
+
+- **commit**：`90e4cb9` — fix: empty args tolerance, provider resilience for broken tool_calls [subagent: general]
+- **问题**：真实 LLM 偶尔返回空 args 或损坏的 tool_calls，导致 `KeyError`/`AttributeError`
+- **修复**：Provider 层对 `tool_calls` 为空/损坏时容错；`args` 缺失时默认 `{}`
+- **commit**：`2975aab` — fix: JSON repair for truncated tool arguments, increase max_tokens to 8192, prompt for chunked writes [subagent: general]
+- **问题**：长工具调用被 `max_tokens` 截断导致 JSON 不完整
+- **修复**：`max_tokens` 4096→8192；提示词要求分块写入；JSON 修复逻辑
+
+### 14:40 — 护栏加固 + keyring 回退
+
+- **commit**：`af3c24b` — fix: block server/daemon commands, better timeout message [subagent: general]
+- **修复**：黑名单新增 server/daemon 类命令；超时提示更清晰
+- **commit**：`2b5e0d2` — fix: add file-based key fallback when keyring fails, Chinese status messages [subagent: general]
+- **问题**：无 GUI 环境（容器/SSH）keyring backend 不可用，API key 无处可存
+- **修复**：keyring 失败时回退到文件存储；状态消息中文化
+- **commit**：`2a2674d` — fix: encrypt API key file fallback with machine-specific XOR [subagent: general]
+- **修复**：文件回退存储加机器特定 XOR 加密（非明文），缓解 §3.1 凭据明文风险
+- **教训**：凭据安全在"全新机器从零运行"场景下最易暴露问题——keyring 跨平台/无头环境是真实痛点，必须有回退方案
+
+### 阶段三小结
+
+- **新增 commit**：8 个（`b4c9b74` → `2a2674d`）
+- **测试**：155/155 passed（较 T20 的 147 增加 8 个 bug 回归测试）
+- **关键教训**：
+  1. mock-LLM 单测全绿 ≠ 真实 LLM 可用——provider 容错、JSON 截断、空 args 只有实测才暴露
+  2. 记忆/反馈闭环的"写入入口"与"存储层"必须同时实现，否则机制形同虚设（project.json 空文件）
+  3. HITL 不能只返回字符串，必须有 CLI 交互闭环
+  4. 凭据管理必须有 keyring 不可用时的回退（文件+加密）
+
+---
+
+## 已知需求缺口（待处理）
+
+| 要求 | 状态 | 说明 |
+|------|------|------|
+| §5.6 CI 配置须为 `.gitlab-ci.yml` | ✅ | 已补 `.gitlab-ci.yml`（含 `unit-test` + `build-docker` job），GitHub Actions 并行保留 |
+| §5.9 线上部署 URL + WebUI 接口 | ✅ | 已实现 Flask WebUI（`src/webui/app.py`），`coding-agent-web` 入口，Dockerfile 默认启动 WebUI，EXPOSE 5000 |
+| REFLECTION.md (1500-2500 字) | — | 按要求未检查 |
+
+---
+
+## 2026-07-08 15:00 阶段四：WebUI + .gitlab-ci.yml 补齐（TDD）
+
+### 15:00 — WebUI 测试 (RED)
+
+- **技能**：`test-driven-development`
+- **Subagent**：写 `tests/test_webui.py`，12 个测试（index/health/config/memory/chat/stop）
+- **RED commit**：`64d5164` — test: add T-webui WebUI tests (RED) [subagent: general]
+- **隔离要点**：fixture 用 `monkeypatch` 隔离 keyring + `MY_AGENT_API_KEY` 环境变量，确保测试确定性
+
+### 15:10 — WebUI 实现 (GREEN)
+
+- **技能**：`test-driven-development`
+- **框架**：Flask（轻量，无额外重依赖）
+- **路由**：
+  - `GET /` — 聊天 HTML 页面（暗色主题，含发送/配置/记忆/清空会话）
+  - `GET /health` — 健康检查
+  - `GET/POST /api/config` — 查看/设置 API key（不回显明文）
+  - `GET /api/memory` — 查看项目记忆
+  - `POST /api/memory/clear` — 清空记忆
+  - `POST /api/stop` — 清空会话
+  - `POST /api/chat` — 聊天接口（复用 `create_agent`，返回 result + progress）
+- **复用**：`create_agent()` 工厂函数与 CLI 共享，WebUI 仅是另一入口
+- **修复**：`_get_agent` 加 try/except 容错（config 加载失败返回 None→400）；`keys` 返回列表而非 dict
+- **验证**：`pytest tests/test_webui.py -v` → 12/12 passed
+
+### 15:20 — 依赖 + Dockerfile + .gitlab-ci.yml
+
+- **pyproject.toml**：新增 `flask>=3.0.0` 依赖；新增 `coding-agent-web` 入口点
+- **Dockerfile**：默认入口改为 WebUI（`CMD python -m src.webui.app`）；`EXPOSE 5000`；`ENV PORT=5000`
+- **`.gitlab-ci.yml`**：新增，含 `unit-test`（pytest + junitxml）+ `build-docker`（docker build）两个 job，满足 §5.6 文件名要求
+- **README**：新增 WebUI 运行说明、Docker WebUI 命令；移除"无 WebUI"限制；目录结构补 `webui/app.py`
+- **全量验证**：`pytest tests/ -q` → 167/167 passed（较 155 新增 12 个 WebUI 测试）
+- **教训**：WebUI 复用 CLI 的 `create_agent` 工厂，零重复代码——harness 内核与入口解耦的设计在此验证了价值

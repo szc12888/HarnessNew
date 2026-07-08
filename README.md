@@ -16,6 +16,8 @@ pip install -e ".[dev]"
 
 ## 运行
 
+### CLI 模式
+
 ```bash
 coding-agent
 ```
@@ -26,7 +28,21 @@ coding-agent
 python -m src.cli.app
 ```
 
-首次运行会提示配置 API key。使用 `/config --setkey` 输入你的 DeepSeek API key（隐藏输入，不显示明文）。
+### WebUI 模式
+
+```bash
+coding-agent-web
+```
+
+或者：
+
+```bash
+python -m src.webui.app
+```
+
+浏览器打开 `http://localhost:5000` 即可使用 Web 界面。部署到云端时设置环境变量 `PORT` 指定端口。
+
+首次运行会提示配置 API key。使用 `/config --setkey`（CLI）或在 WebUI 点击「配置」设置你的 DeepSeek API key（隐藏输入，不显示明文）。
 
 ### 命令列表
 
@@ -53,7 +69,10 @@ pytest tests/test_mechanism_demo.py -v    # 机制演示测试
 
 ```bash
 docker build -t coding-agent .
+# CLI 模式
 docker run -it -e MY_AGENT_API_KEY=sk-你的key coding-agent
+# WebUI 模式
+docker run -p 5000:5000 -e MY_AGENT_API_KEY=sk-你的key coding-agent coding-agent-web
 ```
 
 ## 凭据安全
@@ -67,7 +86,6 @@ docker run -it -e MY_AGENT_API_KEY=sk-你的key coding-agent
 
 - 流式输出为规划项（当前以状态指示器呈现）
 - 会话历史全量加载，无滑动窗口 / token 预算
-- 无 WebUI（仅 CLI，接口已预留）
 - keyring 凭据管理仅在 Windows 测试过
 
 ## 目录结构
@@ -86,6 +104,7 @@ docker run -it -e MY_AGENT_API_KEY=sk-你的key coding-agent
 ├── src/
 │   ├── agent_runner.py         # Agent 主循环
 │   ├── cli/app.py              # 交互式 CLI
+│   ├── webui/app.py            # WebUI（Flask，含 /api/chat 等接口）
 │   ├── core/
 │   │   ├── config.py           # 配置系统
 │   │   └── types.py            # 核心数据类型

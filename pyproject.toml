@@ -13,10 +13,12 @@ dependencies = [
     "keyring>=24.0.0",
     "pyyaml>=6.0",
     "pydantic>=2.0.0",
+    "flask>=3.0.0",
 ]
 
 [project.scripts]
 coding-agent = "src.cli.app:main"
+coding-agent-web = "src.webui.app:main"
 
 [project.optional-dependencies]
 dev = [

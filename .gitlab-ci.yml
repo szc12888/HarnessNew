@@ -1,0 +1,26 @@
+image: python:3.11-slim
+
+stages:
+  - test
+  - build
+
+unit-test:
+  stage: test
+  script:
+    - pip install -e ".[dev]"
+    - pytest tests/ -v --junitxml=report.xml
+  artifacts:
+    paths:
+      - report.xml
+    reports:
+      junit: report.xml
+
+build-docker:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t coding-agent .
+  only:
+    - main
