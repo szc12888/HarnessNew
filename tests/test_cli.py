@@ -13,7 +13,7 @@ class TestKeyManagement:
     def setup_method(self):
         try:
             keyring.set_password("mycodingagent", "api_key", "")
-        except keyring.errors.PasswordSetError:
+        except Exception:
             pass
 
     @patch("src.cli.app.keyring.get_password")
