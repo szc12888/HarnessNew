@@ -98,9 +98,11 @@ class TestShellTool:
 
     def test_command_with_cwd(self):
         tool = ShellTool(timeout=10)
-        result = tool.execute({"command": "pwd", "cwd": "/tmp"})
+        tmp = tempfile.gettempdir()
+        cmd = "cd" if os.name == "nt" else "pwd"
+        result = tool.execute({"command": cmd, "cwd": tmp})
         assert result.status == ToolStatus.SUCCESS
-        assert "/tmp" in result.data
+        assert tmp in result.data
 
 
 class TestRunTestTool:
@@ -110,7 +112,7 @@ class TestRunTestTool:
             with open(test_file, "w") as f:
                 f.write("def test_pass(): assert 1 == 1\n")
             tool = RunTestTool()
-            result = tool.execute({"command": f"pytest {test_file} -v"})
+            result = tool.execute({"command": f"pytest {test_file} -v --rootdir={tmpdir}"})
             assert result.status == ToolStatus.SUCCESS
 
     def test_run_pytest_fail(self):
@@ -119,5 +121,5 @@ class TestRunTestTool:
             with open(test_file, "w") as f:
                 f.write("def test_fail(): assert 1 == 2\n")
             tool = RunTestTool()
-            result = tool.execute({"command": f"pytest {test_file} -v"})
+            result = tool.execute({"command": f"pytest {test_file} -v --rootdir={tmpdir}"})
             assert result.status == ToolStatus.ERROR
