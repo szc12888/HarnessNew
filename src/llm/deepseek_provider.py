@@ -5,7 +5,7 @@ from src.llm.provider import LLMProvider, ChatResponse, ToolSchema
 
 
 class DeepSeekProvider(LLMProvider):
-    def __init__(self, api_key: str, model: str = "deepseek-reasoner", base_url: str = "https://api.deepseek.com", max_tokens: int = 4096):
+    def __init__(self, api_key: str, model: str = "deepseek-v4-flash", base_url: str = "https://api.deepseek.com", max_tokens: int = 4096):
         self._client = OpenAI(api_key=api_key, base_url=base_url)
         self._model = model
         self._max_tokens = max_tokens
