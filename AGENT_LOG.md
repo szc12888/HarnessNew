@@ -215,3 +215,17 @@
 - **审查修复 commit**：`e8e9563` — fix: T14 review [subagent: general]
 - **验证**：`pytest tests/test_context_builder.py -v` → 4/4 passed
 - **文件**：`src/context/builder.py`, `tests/test_context_builder.py`
+
+### 2026-07-08 — Task 15: AgentRunner 主循环 (RED → GREEN → REVIEW)
+
+- **Worktree**：`feature/agent-runner`（合并 feature/guardrail + feature/feedback-loop + feature/context → feature/harness-core 后分支）
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_agent_runner.py`，5 个测试（EchoTool + MockProvider）
+- **RED commit**：`4f0cad5` — test: add T15 AgentRunner tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/agent_runner.py`，主循环 + 6 组件集成
+- **GREEN commit**：`961a9c3` — feat: add AgentRunner main loop (GREEN) [subagent: general]
+- **Subagent C (审查)**：两阶段审查。发现 6 个 MEDIUM 问题：重复的 feedback builder、缺少 4 个决策路径测试、未用 import
+- **Subagent D (修复)**：移除 _build_retry_prompt 重复代码、添加 NEED_CONFIRM/RETRY/HITL 测试、移除未用 import
+- **审查修复 commit**：`f8e2fd4` — fix: T15 review [subagent: general]
+- **验证**：`pytest tests/test_agent_runner.py -v` → 8/8 passed
+- **文件**：`src/agent_runner.py`, `tests/test_agent_runner.py`

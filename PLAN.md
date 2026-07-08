@@ -2332,7 +2332,7 @@ git commit -m "feat: add ContextBuilder with system prompt, memory, history, and
   - `run(user_input: str, on_progress=None) -> str`
   - **关键：每轮循环持久化对话历史到 session_memory**（防止 LLM 死循环）
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_agent_runner.py
@@ -2420,13 +2420,13 @@ class TestAgentRunner:
         assert len(history) >= 2
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_agent_runner.py -v
 ```
 
-- [ ] **Step 3: 实现 AgentRunner 主循环**
+- [x] **Step 3: 实现 AgentRunner 主循环**
 
 ```python
 # src/agent_runner.py
@@ -2550,13 +2550,13 @@ def StructuredFeedback_from_feedback(sf):
     return sf
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_agent_runner.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/agent_runner.py tests/test_agent_runner.py
