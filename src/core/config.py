@@ -15,7 +15,7 @@ def _find_config(path: str) -> str:
 
 class LLMConfig(BaseModel):
     provider: str = "deepseek"
-    model: str = "deepseek-reasoner"
+    model: str = "deepseek-v4-flash"
     base_url: str = "https://api.deepseek.com"
     max_tokens: int = 4096
 

@@ -7,7 +7,7 @@ from src.core.config import load_config
 def test_load_config_defaults():
     config = load_config("config.yaml")
     assert config.llm.provider == "deepseek"
-    assert config.llm.model == "deepseek-reasoner"
+    assert config.llm.model == "deepseek-v4-flash"
     assert config.llm.base_url == "https://api.deepseek.com"
     assert config.workspace == "."
     assert "rm -rf" in config.guardrail.blacklist
