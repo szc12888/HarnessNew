@@ -184,8 +184,8 @@ def main():
             print("No API key configured. Use /config --setkey to set your API key.")
             continue
 
-        print("Thinking...")
-        result = agent.run(user_input)
+        print("思考中...")
+        result = agent.run(user_input, on_progress=print)
         print(f"\n{result}")
 
 

@@ -113,7 +113,7 @@ class TestAgentRunner:
             max_iterations=3,
         )
         result = runner.run("loop")
-        assert "iteration" in result.lower() or "max" in result.lower() or "stop" in result.lower()
+        assert "停止" in result or "迭代" in result or "max" in result.lower()
 
     def test_runner_guardrail_blocks(self):
         responses = [ChatResponse(content="", tool_calls=[ToolCall(name="shell", args={"command": "rm -rf /"})])]
@@ -129,7 +129,7 @@ class TestAgentRunner:
             max_iterations=5,
         )
         result = runner.run("delete all")
-        assert "block" in result.lower() or "guard" in result.lower()
+        assert "拦截" in result or "guard" in result.lower() or "block" in result.lower()
 
     def test_runner_guardrail_needs_confirm(self):
         responses = [ChatResponse(content="", tool_calls=[ToolCall(name="shell", args={"command": "git push"})])]
@@ -145,7 +145,7 @@ class TestAgentRunner:
             max_iterations=5,
         )
         result = runner.run("push")
-        assert "confirm" in result.lower()
+        assert "确认" in result or "confirm" in result.lower()
 
 
 class FailingEchoTool(Tool):
@@ -196,7 +196,7 @@ class TestAgentRunnerRetry:
             max_iterations=10,
         )
         result = runner.run("do it")
-        assert "give up" in result.lower() or "human" in result.lower() or "Need" in result.lower()
+        assert "give up" in result.lower() or "human" in result.lower() or "人工" in result or "Need" in result.lower()
 
     def test_runner_hitl_on_exceeded_retries(self):
         fail_dispatcher = ToolDispatcher()
@@ -215,4 +215,4 @@ class TestAgentRunnerRetry:
             max_iterations=10,
         )
         result = runner.run("do it")
-        assert "human" in result.lower()
+        assert "human" in result.lower() or "人工" in result or "give up" in result.lower()

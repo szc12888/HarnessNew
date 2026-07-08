@@ -28,9 +28,10 @@ class AgentRunner:
         self._parser = ActionParser()
         self._max_iterations = max_iterations
 
-    def run(self, user_input: str) -> str:
+    def run(self, user_input: str, on_progress=None) -> str:
         retry_count = 0
         iteration = 0
+        self._store_history(user_input, "")
 
         while iteration < self._max_iterations:
             iteration += 1
@@ -40,20 +41,30 @@ class AgentRunner:
             action = self._parser.parse(response)
 
             if isinstance(action, Message):
-                self._store_history(user_input, action.content)
-                return action.content
+                if action.content:
+                    self._store_assistant(action.content)
+                    return action.content
+                return "Done."
+
+            if on_progress:
+                on_progress(f"[Tool] {action.name}({action.args})")
 
             guard_result = self._guardrail.check(action)
             if guard_result == GuardResult.BLOCK:
-                self._store_history(user_input, f"[BLOCKED] {action.name}")
-                return f"Action blocked by guardrail: {action.name}"
+                self._store_assistant(f"[BLOCKED] {action.name}")
+                return f"动作被护栏拦截: {action.name}"
 
             if guard_result == GuardResult.NEED_CONFIRM:
-                self._store_history(user_input, f"[NEED_CONFIRM] {action.name}")
-                return f"Action requires confirmation: {action.name}"
+                self._store_assistant(f"[NEED_CONFIRM] {action.name}")
+                return f"需要确认: {action.name} (输入 Y/N)"
 
             result = self._dispatcher.dispatch(action)
-            self._store_history(user_input, f"[TOOL:{action.name}] {result.data or result.error}")
+            self._store_tool_result(action, result)
+
+            if on_progress:
+                status = "OK" if result.status.value == "success" else "FAIL"
+                preview = (result.data or result.error)[:200]
+                on_progress(f"  -> {status}: {preview}")
 
             decision = self._feedback_loop.process(result, action.name, retry_count)
 
@@ -69,18 +80,32 @@ class AgentRunner:
                     f"Suggestion: {feedback.suggestion}\n\n"
                     f"Please fix the issue and try again."
                 )
+                self._store_history(user_input, "")
                 continue
             elif decision.action == RetryAction.HITL:
-                return f"Need human input: {decision.reason}"
+                return f"需要人工介入: {decision.reason}"
             elif decision.action == RetryAction.STOP:
-                return f"Stopped: {decision.reason}"
+                return f"已停止: {decision.reason}"
 
-        return "Stopped: max iterations reached"
+        return "已停止: 达到最大迭代次数"
 
     def _store_history(self, user_input: str, assistant_response: str):
         history = self._session.load("history") or []
         history.append({"role": "user", "content": user_input})
-        history.append({"role": "assistant", "content": assistant_response})
+        if assistant_response:
+            history.append({"role": "assistant", "content": assistant_response})
+        self._session.save("history", history)
+
+    def _store_assistant(self, content: str):
+        history = self._session.load("history") or []
+        history.append({"role": "assistant", "content": content})
+        self._session.save("history", history)
+
+    def _store_tool_result(self, action, result):
+        history = self._session.load("history") or []
+        history.append({"role": "assistant", "content": f"Tool {action.name} executed.", "tool_call": {"name": action.name, "args": action.args}})
+        status = "成功" if result.status.value == "success" else "失败"
+        history.append({"role": "tool", "content": f"[{status}] {result.data or result.error}"})
         self._session.save("history", history)
 
     def _build_tool_schemas(self) -> list[ToolSchema]:
