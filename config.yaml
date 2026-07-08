@@ -1,0 +1,27 @@
+llm:
+  provider: deepseek
+  model: deepseek-reasoner
+  base_url: https://api.deepseek.com
+  max_tokens: 4096
+
+workspace: "."
+
+guardrail:
+  blacklist:
+    - "rm -rf"
+    - "DROP TABLE"
+    - "git push --force"
+    - "chmod 777"
+    - "> /dev/sda"
+  confirm_list:
+    - "git push"
+    - "npm publish"
+    - "docker push"
+    - "pip install"
+
+retry:
+  max_retries: 3
+  max_iterations: 20
+
+shell:
+  timeout: 30

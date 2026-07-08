@@ -1,6 +1,6 @@
 # Coding Agent Harness Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build an interactive CLI coding agent harness with self-implemented agent loop, six mechanisms, and feedback loop as the deep dimension.
 
@@ -69,7 +69,7 @@
 **Interfaces:**
 - Produces: 项目目录结构、依赖声明、默认配置
 
-- [ ] **Step 1: 创建 pyproject.toml**
+- [x] **Step 1: 创建 pyproject.toml**
 
 ```toml
 [build-system]
@@ -104,7 +104,7 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 ```
 
-- [ ] **Step 2: 创建 config.yaml**
+- [x] **Step 2: 创建 config.yaml**
 
 ```yaml
 llm:
@@ -136,13 +136,13 @@ shell:
   timeout: 30
 ```
 
-- [ ] **Step 3: 创建目录结构和 __init__.py 文件**
+- [x] **Step 3: 创建目录结构和 __init__.py 文件**
 
 ```bash
 mkdir -p src/core src/llm src/tools src/guardrail src/feedback src/context src/memory src/cli src/webui tests
 ```
 
-- [ ] **Step 4: 创建 .gitignore**
+- [x] **Step 4: 创建 .gitignore**
 
 ```
 __pycache__/
@@ -158,13 +158,13 @@ build/
 workspace/
 ```
 
-- [ ] **Step 5: 验证**
+- [x] **Step 5: 验证**
 
 ```bash
 python -c "import src; print('OK')"
 ```
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -192,7 +192,7 @@ git commit -m "feat: add project scaffolding [subagent: general]"
   - `Message(role: str, content: str)`
   - `GuardResult(PASS, BLOCK, NEED_CONFIRM)` enum
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_types.py
@@ -268,13 +268,13 @@ def test_guard_result_values():
     assert GuardResult.NEED_CONFIRM.value == "need_confirm"
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_types.py -v
 ```
 
-- [ ] **Step 3: 实现核心数据类型**
+- [x] **Step 3: 实现核心数据类型**
 
 ```python
 # src/core/types.py
@@ -352,13 +352,13 @@ class GuardResult(Enum):
     NEED_CONFIRM = "need_confirm"
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_types.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/core/types.py tests/test_types.py
@@ -383,7 +383,7 @@ git commit -m "feat: add core data types [subagent: general]"
   - `AppConfig(llm: LLMConfig, workspace: str, guardrail: GuardrailConfig, retry: RetryConfig, shell: ShellConfig)`
   - `load_config(path: str = "config.yaml") -> AppConfig`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_config.py
@@ -425,13 +425,13 @@ def test_load_config_custom():
         os.unlink(path)
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_config.py -v
 ```
 
-- [ ] **Step 3: 实现配置系统**
+- [x] **Step 3: 实现配置系统**
 
 ```python
 # src/core/config.py
@@ -474,13 +474,13 @@ def load_config(path: str = "config.yaml") -> AppConfig:
     return AppConfig(**data)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_config.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/core/config.py tests/test_config.py
@@ -504,7 +504,7 @@ git commit -m "feat: add config system with pydantic [subagent: general]"
   - `LLMProvider(ABC)` with `chat(messages: list[Message], tools: list[ToolSchema]) -> ChatResponse`
   - `MockProvider(mock_responses: list[ChatResponse])` - 按顺序返回预设响应
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_llm_provider.py
@@ -574,13 +574,13 @@ def test_mock_provider_tool_schema():
     assert provider.tool_schema() == []
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_llm_provider.py -v
 ```
 
-- [ ] **Step 3: 实现 LLMProvider ABC + MockProvider**
+- [x] **Step 3: 实现 LLMProvider ABC + MockProvider**
 
 ```python
 # src/llm/provider.py
@@ -634,13 +634,13 @@ class MockProvider(LLMProvider):
         return []
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_llm_provider.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/llm/provider.py src/llm/mock_provider.py tests/test_llm_provider.py
@@ -662,10 +662,7 @@ git commit -m "feat: add LLMProvider ABC and MockProvider [subagent: general]"
   - 文本响应返回 `Message(role="assistant", content=response.content)`
   - 工具调用返回第一个 ToolCall
 
-- [ ] **Step 1: 写失败测试**
-
-```python
-# tests/test_action_parser.py
+- [x] **Step 1: 写失败测试**
 from src.core.types import ToolCall, Message
 from src.llm.provider import ChatResponse
 from src.llm.parser import ActionParser
@@ -709,16 +706,10 @@ def test_parse_multiple_tool_calls_returns_first():
     assert result.name == "read_file"
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
-
-```bash
-pytest tests/test_action_parser.py -v
+- [x] **Step 2: 运行测试确认失败**
 ```
 
-- [ ] **Step 3: 实现 ActionParser**
-
-```python
-# src/llm/parser.py
+- [x] **Step 3: 实现 ActionParser**
 from src.core.types import ToolCall, Message
 from src.llm.provider import ChatResponse
 
@@ -730,16 +721,10 @@ class ActionParser:
         return Message(role="assistant", content=response.content)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
-
-```bash
-pytest tests/test_action_parser.py -v
+- [x] **Step 4: 运行测试确认通过**
 ```
 
-- [ ] **Step 5: Commit（绿）**
-
-```bash
-git add src/llm/parser.py tests/test_action_parser.py
+- [x] **Step 5: Commit（绿）**
 git commit -m "feat: add ActionParser [subagent: general]"
 ```
 
@@ -760,7 +745,7 @@ git commit -m "feat: add ActionParser [subagent: general]"
   - `SessionMemory` - 内存 dict，存储会话对话历史
   - `ProjectMemory` - JSON 文件持久化，存储项目约定/决策
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_memory.py
@@ -831,13 +816,13 @@ def test_project_memory_list_keys():
         assert set(mem.list_keys()) == {"a", "b"}
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_memory.py -v
 ```
 
-- [ ] **Step 3: 实现 MemoryStore**
+- [x] **Step 3: 实现 MemoryStore**
 
 ```python
 # src/memory/store.py
@@ -925,13 +910,13 @@ class ProjectMemory(MemoryStore):
         self._flush()
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_memory.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/memory/ tests/test_memory.py
@@ -954,7 +939,7 @@ git commit -m "feat: add MemoryStore with SessionMemory and ProjectMemory [subag
   - `ToolDispatcher` with `register(tool: Tool)`, `dispatch(call: ToolCall) -> ToolResult`
   - dispatcher 纯执行，不含护栏
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_tool_dispatcher.py
@@ -1036,13 +1021,13 @@ def test_register_duplicate_tool_overwrites():
     assert len(dispatcher.list_tools()) == 1
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_tool_dispatcher.py -v
 ```
 
-- [ ] **Step 3: 实现 Tool 基类 + ToolDispatcher**
+- [x] **Step 3: 实现 Tool 基类 + ToolDispatcher**
 
 ```python
 # src/tools/base.py
@@ -1103,13 +1088,13 @@ class ToolDispatcher:
         return list(self._tools.values())
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_tool_dispatcher.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/tools/base.py src/tools/dispatcher.py tests/test_tool_dispatcher.py
@@ -1131,7 +1116,7 @@ git commit -m "feat: add Tool ABC and ToolDispatcher [subagent: general]"
   - `check(call: ToolCall) -> GuardResult`
   - 黑名单命令 → BLOCK；确认列表命令 → NEED_CONFIRM；路径越界 → BLOCK；通过 → PASS
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_guardrail.py
@@ -1194,13 +1179,13 @@ def test_non_file_tools_pass():
     assert result == GuardResult.PASS
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_guardrail.py -v
 ```
 
-- [ ] **Step 3: 实现 Guardrail**
+- [x] **Step 3: 实现 Guardrail**
 
 ```python
 # src/guardrail/guardrail.py
@@ -1241,13 +1226,13 @@ class Guardrail:
         return GuardResult.PASS
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_guardrail.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/guardrail/guardrail.py tests/test_guardrail.py
@@ -1273,13 +1258,7 @@ git commit -m "feat: add Guardrail with blacklist, confirm list, and path sandbo
   - `ShellTool` - 执行 shell 命令，超时 + cwd
   - `RunTestTool` - 运行测试命令，捕获 stdout/stderr
 
-- [ ] **Step 1: 写失败测试**
-
-```python
-# tests/test_tools.py
-import os
-import tempfile
-import subprocess
+- [x] **Step 1: 写失败测试**
 from src.core.types import ToolStatus
 from src.tools.read_file import ReadFileTool
 from src.tools.write_file import WriteFileTool
@@ -1403,16 +1382,13 @@ class TestRunTestTool:
             assert result.status == ToolStatus.ERROR
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_tools.py -v
 ```
 
-- [ ] **Step 3: 实现四个具体工具**
-
-```python
-# src/tools/read_file.py
+- [x] **Step 3: 实现四个具体工具**
 import os
 from src.core.types import ToolResult, ToolStatus
 from src.tools.base import Tool
@@ -1613,13 +1589,10 @@ class RunTestTool(Tool):
             return ToolResult(status=ToolStatus.ERROR, error=str(e))
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
-
-```bash
-pytest tests/test_tools.py -v
+- [x] **Step 4: 运行测试确认通过**
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/tools/read_file.py src/tools/write_file.py src/tools/shell.py src/tools/run_test.py tests/test_tools.py
@@ -1645,7 +1618,7 @@ git commit -m "feat: add ReadFile, WriteFile, Shell, RunTest tools [subagent: ge
   - 成功 → SUCCESS
   - 其他错误 → PERMISSION_ERROR
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_analyzer.py
@@ -1700,13 +1673,13 @@ class TestFailureClassifier:
         assert result == FailureCategory.SUCCESS
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_analyzer.py -v
 ```
 
-- [ ] **Step 3: 实现 FeedbackAnalyzer + FailureClassifier**
+- [x] **Step 3: 实现 FeedbackAnalyzer + FailureClassifier**
 
 ```python
 # src/feedback/analyzer.py
@@ -1751,13 +1724,13 @@ class FailureClassifier:
         return feedback.category
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_analyzer.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/feedback/analyzer.py src/feedback/classifier.py tests/test_analyzer.py
@@ -1778,7 +1751,7 @@ git commit -m "feat: add FeedbackAnalyzer and FailureClassifier [subagent: gener
   - `FeedbackFormatter` with `format(feedback: Feedback) -> StructuredFeedback`
   - 每种 FailureCategory 生成对应的结构化反馈消息
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_formatter.py
@@ -1856,13 +1829,13 @@ class TestFeedbackFormatter:
         assert "alternative" in result.suggestion.lower() or "confirm" in result.suggestion.lower()
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_formatter.py -v
 ```
 
-- [ ] **Step 3: 实现 FeedbackFormatter**
+- [x] **Step 3: 实现 FeedbackFormatter**
 
 ```python
 # src/feedback/formatter.py
@@ -1899,13 +1872,13 @@ class FeedbackFormatter:
         )
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_formatter.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/feedback/formatter.py tests/test_formatter.py
@@ -1926,7 +1899,7 @@ git commit -m "feat: add FeedbackFormatter with per-category suggestions [subage
   - `RetryPolicy(max_retries: int)` with `decide(category: FailureCategory, retry_count: int) -> RetryDecision`
   - 5 种决策路径全覆盖
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_retry_policy.py
@@ -1995,13 +1968,13 @@ class TestRetryPolicy:
         assert decision.action == RetryAction.RETRY
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_retry_policy.py -v
 ```
 
-- [ ] **Step 3: 实现 RetryPolicy**
+- [x] **Step 3: 实现 RetryPolicy**
 
 ```python
 # src/feedback/retry_policy.py
@@ -2035,13 +2008,13 @@ class RetryPolicy:
         return RetryDecision(action=RetryAction.RETRY, reason=f"{category.value}, retry {retry_count + 1}/{self._max_retries}", max_retries=self._max_retries)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_retry_policy.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/feedback/retry_policy.py tests/test_retry_policy.py
@@ -2063,7 +2036,7 @@ git commit -m "feat: add RetryPolicy with 5-branch decision engine [subagent: ge
   - `analyze(result: ToolResult, tool_name: str) -> StructuredFeedback`
   - `decide(category: FailureCategory, retry_count: int) -> RetryDecision`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_feedback_loop.py
@@ -2126,13 +2099,13 @@ class TestFeedbackLoop:
         assert "AssertionError" in feedback.details
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_feedback_loop.py -v
 ```
 
-- [ ] **Step 3: 实现 FeedbackLoop 总成**
+- [x] **Step 3: 实现 FeedbackLoop 总成**
 
 ```python
 # src/feedback/loop.py
@@ -2164,13 +2137,13 @@ class FeedbackLoop:
         return self._retry_policy.decide(category, retry_count)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_feedback_loop.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/feedback/loop.py tests/test_feedback_loop.py
@@ -2192,7 +2165,7 @@ git commit -m "feat: add FeedbackLoop orchestrator [subagent: general]"
   - `build(user_input: str, feedback: StructuredFeedback | None = None) -> list[Message]`
   - 组装顺序：system prompt → project memory → 对话历史 → feedback → 用户输入
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_context_builder.py
@@ -2245,13 +2218,13 @@ class TestContextBuilder:
         assert len(messages) >= 4
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_context_builder.py -v
 ```
 
-- [ ] **Step 3: 实现 ContextBuilder**
+- [x] **Step 3: 实现 ContextBuilder**
 
 ```python
 # src/context/builder.py
@@ -2319,13 +2292,13 @@ class ContextBuilder:
         return "\n".join(parts)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_context_builder.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/context/builder.py tests/test_context_builder.py
@@ -2347,7 +2320,7 @@ git commit -m "feat: add ContextBuilder with system prompt, memory, history, and
   - `run(user_input: str, on_progress=None) -> str`
   - **关键：每轮循环持久化对话历史到 session_memory**（防止 LLM 死循环）
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_agent_runner.py
@@ -2435,13 +2408,13 @@ class TestAgentRunner:
         assert len(history) >= 2
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_agent_runner.py -v
 ```
 
-- [ ] **Step 3: 实现 AgentRunner 主循环**
+- [x] **Step 3: 实现 AgentRunner 主循环**
 
 ```python
 # src/agent_runner.py
@@ -2565,13 +2538,13 @@ def StructuredFeedback_from_feedback(sf):
     return sf
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_agent_runner.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/agent_runner.py tests/test_agent_runner.py
@@ -2593,7 +2566,7 @@ git commit -m "feat: add AgentRunner main loop with conversation history persist
   - `DeepSeekProvider(api_key: str, model: str, base_url: str, max_tokens: int)` - 默认供应商
   - `OpenAIProvider(api_key: str, model: str, base_url: str, max_tokens: int)` - OpenAI 兼容
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_llm_providers_live.py
@@ -2659,13 +2632,13 @@ class TestOpenAIProvider:
         assert response.content == "hello"
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_llm_providers_live.py -v
 ```
 
-- [ ] **Step 3: 实现 DeepSeekProvider + OpenAIProvider**
+- [x] **Step 3: 实现 DeepSeekProvider + OpenAIProvider**
 
 ```python
 # src/llm/deepseek_provider.py
@@ -2758,13 +2731,13 @@ class OpenAIProvider(LLMProvider):
         return []
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_llm_providers_live.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/llm/deepseek_provider.py src/llm/openai_provider.py tests/test_llm_providers_live.py
@@ -2786,7 +2759,7 @@ git commit -m "feat: add DeepSeekProvider and OpenAIProvider [subagent: general]
   - 交互式 CLI：`/help`, `/config`, `/config --setkey`, `/config --clearkey`, `/memory`, `/memory --clear`, `/stop`, `/quit`, `/exit`
   - WebUI 接口预留（`src/webui/routes.py`）
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_cli.py
@@ -2849,13 +2822,13 @@ class TestCommandHandling:
         assert result is None
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_cli.py -v
 ```
 
-- [ ] **Step 3: 实现 CLI 入口**
+- [x] **Step 3: 实现 CLI 入口**
 
 ```python
 # src/cli/app.py
@@ -3084,13 +3057,13 @@ class WebUIResponse:
     tool_calls: list = None
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_cli.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/cli/app.py src/webui/routes.py tests/test_cli.py
@@ -3111,7 +3084,7 @@ git commit -m "feat: add interactive CLI with /config, /memory, /stop commands [
   2. 注入失败 → 反馈闭环使 agent 收到反馈并改变行为
   3. RetryPolicy 五分支确定性行为
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_mechanism_demo.py
@@ -3224,19 +3197,19 @@ class TestMechanismDemo:
         assert decision.action == RetryAction.HITL
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_mechanism_demo.py -v
 ```
 
-- [ ] **Step 3: 运行测试确认通过**
+- [x] **Step 3: 运行测试确认通过**
 
 ```bash
 pytest tests/test_mechanism_demo.py -v
 ```
 
-- [ ] **Step 4: Commit（绿）**
+- [x] **Step 4: Commit（绿）**
 
 ```bash
 git add tests/test_mechanism_demo.py
@@ -3252,7 +3225,7 @@ git commit -m "feat: add mechanism demo tests (guardrail, feedback loop, retry p
 - Create: `Dockerfile`
 - Create: `README.md`
 
-- [ ] **Step 1: 创建 CI 配置**
+- [x] **Step 1: 创建 CI 配置**
 
 ```yaml
 # .github/workflows/ci.yml
@@ -3295,7 +3268,7 @@ jobs:
         run: docker build -t coding-agent .
 ```
 
-- [ ] **Step 2: 创建 Dockerfile**
+- [x] **Step 2: 创建 Dockerfile**
 
 ```dockerfile
 FROM python:3.11-slim
@@ -3313,7 +3286,7 @@ ENV MY_AGENT_API_KEY=""
 CMD ["python", "-m", "src.cli.app"]
 ```
 
-- [ ] **Step 3: 创建 README.md**
+- [x] **Step 3: 创建 README.md**
 
 ```markdown
 # Coding Agent Harness
@@ -3394,7 +3367,7 @@ src/
 ```
 ```
 
-- [ ] **Step 4: Commit（绿）**
+- [x] **Step 4: Commit（绿）**
 
 ```bash
 git add .github/workflows/ci.yml Dockerfile README.md
@@ -3410,23 +3383,23 @@ git commit -m "feat: add CI, Dockerfile, and README [subagent: general]"
 - Create: `SPEC_PROCESS.md`
 - Update: `AGENT_LOG.md`, `PLAN.md`
 
-- [ ] **Step 1: 运行全量测试（Mock LLM）**
+- [x] **Step 1: 运行全量测试（Mock LLM）**
 
 ```bash
 pytest tests/ -v --ignore=tests/test_llm_providers_live.py
 ```
 
-- [ ] **Step 2: 运行机制演示测试**
+- [x] **Step 2: 运行机制演示测试**
 
 ```bash
 pytest tests/test_mechanism_demo.py -v
 ```
 
-- [ ] **Step 3: 创建 SPEC_PROCESS.md**
+- [x] **Step 3: 创建 SPEC_PROCESS.md**
 
-- [ ] **Step 4: 更新 AGENT_LOG.md 和 PLAN.md 完成状态**
+- [x] **Step 4: 更新 AGENT_LOG.md 和 PLAN.md 完成状态**
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add SPEC_PROCESS.md AGENT_LOG.md PLAN.md
