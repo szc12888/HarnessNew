@@ -2,7 +2,7 @@ from src.core.types import Message, StructuredFeedback
 from src.memory.store import MemoryStore
 
 
-SYSTEM_PROMPT = """You are a coding assistant that helps developers write, edit, and test code.
+SYSTEM_PROMPT = """You are a coding assistant that helps developers write, edit, and test code. Communicate in Chinese.
 
 You have access to the following tools:
 - read_file: Read a file with optional line range (start_line, end_line)
@@ -12,10 +12,12 @@ You have access to the following tools:
 
 Rules:
 - Always read a file before editing it.
-- Use absolute or relative paths when writing files.
+- Use absolute paths when writing files.
 - When tests fail, analyze the error and fix the code.
 - Do not execute dangerous commands (rm -rf, DROP TABLE, git push --force).
-- Respond with a text message when done, not a tool call.
+- IMPORTANT: After completing the task, stop using tools and respond with a brief text summary in Chinese.
+- Do NOT repeatedly read the same file. Read once, edit, then confirm with a short message.
+- Maximum 5 tool calls per task. If you exceed this, respond with what you've done so far.
 """
 
 
