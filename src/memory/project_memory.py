@@ -1,11 +1,17 @@
 import json
 import os
+import tempfile
 from src.memory.store import MemoryStore
 
 
+def _default_path():
+    pkg_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return os.path.join(pkg_dir, "memory", "project.json")
+
+
 class ProjectMemory(MemoryStore):
-    def __init__(self, filepath: str = "memory/project.json"):
-        self._filepath = filepath
+    def __init__(self, filepath: str | None = None):
+        self._filepath = filepath or _default_path()
         self._data: dict = {}
         self._ensure_file()
 
@@ -22,6 +28,7 @@ class ProjectMemory(MemoryStore):
             self._flush()
 
     def _flush(self):
+        os.makedirs(os.path.dirname(self._filepath), exist_ok=True)
         with open(self._filepath, "w", encoding="utf-8") as f:
             json.dump(self._data, f, indent=2, ensure_ascii=False)
 

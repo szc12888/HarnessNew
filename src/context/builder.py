@@ -9,15 +9,16 @@ You have access to the following tools:
 - write_file: Create or overwrite a file, or replace lines by range
 - shell: Execute a shell command
 - run_test: Run tests and capture output
+- save_memory: Save a key-value pair to project memory (for conventions, decisions, preferences)
 
 Rules:
 - Always read a file before editing it.
 - Use absolute paths when writing files.
 - When tests fail, analyze the error and fix the code.
 - Do not execute dangerous commands (rm -rf, DROP TABLE, git push --force).
-- IMPORTANT: After completing the task, stop using tools and respond with a brief text summary in Chinese.
+- After completing the task, stop using tools and respond with a brief text summary in Chinese.
 - Do NOT repeatedly read the same file. Read once, edit, then confirm with a short message.
-- Maximum 5 tool calls per task. If you exceed this, respond with what you've done so far.
+- Use save_memory to remember important project info (e.g. tech stack, conventions) for future sessions.
 """
 
 

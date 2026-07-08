@@ -11,6 +11,7 @@ from src.tools.read_file import ReadFileTool
 from src.tools.write_file import WriteFileTool
 from src.tools.shell import ShellTool
 from src.tools.run_test import RunTestTool
+from src.tools.save_memory import SaveMemoryTool
 from src.guardrail.guardrail import Guardrail
 from src.feedback.loop import FeedbackLoop
 from src.context.builder import ContextBuilder
@@ -110,6 +111,7 @@ def create_agent(config, api_key):
     dispatcher.register(WriteFileTool())
     dispatcher.register(ShellTool(timeout=config.shell.timeout))
     dispatcher.register(RunTestTool())
+    dispatcher.register(SaveMemoryTool(project_memory))
 
     guardrail = Guardrail(
         workspace=os.path.abspath(config.workspace),
