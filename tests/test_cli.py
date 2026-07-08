@@ -27,10 +27,10 @@ class TestKeyManagement:
         assert get_api_key() is None
 
     def test_show_key_status_configured(self):
-        assert "configured" in show_key_status("sk-test").lower()
+        assert "配置" in show_key_status("sk-test")
 
     def test_show_key_status_not_configured(self):
-        assert "not configured" in show_key_status(None).lower()
+        assert "未配置" in show_key_status(None)
 
     def test_show_key_status_does_not_leak_key(self):
         result = show_key_status("sk-1234567890abcdef")

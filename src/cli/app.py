@@ -1,6 +1,8 @@
 import keyring
 import sys
 import os
+import json
+from pathlib import Path
 from src.core.config import load_config
 from src.core.types import Message
 from src.llm.deepseek_provider import DeepSeekProvider
@@ -21,27 +23,55 @@ from src.agent_runner import AgentRunner
 
 KEYRING_SERVICE = "mycodingagent"
 KEYRING_USERNAME = "api_key"
+_KEY_FILE = Path.home() / ".coding_agent_key"
 
 
 def get_api_key() -> str | None:
-    return keyring.get_password(KEYRING_SERVICE, KEYRING_USERNAME)
+    try:
+        key = keyring.get_password(KEYRING_SERVICE, KEYRING_USERNAME)
+        if key:
+            return key
+    except Exception:
+        pass
+    if _KEY_FILE.exists():
+        try:
+            return _KEY_FILE.read_text(encoding="utf-8").strip()
+        except Exception:
+            pass
+    return None
 
 
 def set_api_key(key: str) -> None:
-    keyring.set_password(KEYRING_SERVICE, KEYRING_USERNAME, key)
+    saved = False
+    try:
+        keyring.set_password(KEYRING_SERVICE, KEYRING_USERNAME, key)
+        saved = True
+    except Exception:
+        pass
+    if not saved:
+        try:
+            _KEY_FILE.write_text(key, encoding="utf-8")
+            _KEY_FILE.chmod(0o600)
+        except Exception:
+            pass
 
 
 def clear_api_key() -> None:
     try:
         keyring.delete_password(KEYRING_SERVICE, KEYRING_USERNAME)
-    except keyring.errors.PasswordDeleteError:
+    except Exception:
+        pass
+    try:
+        if _KEY_FILE.exists():
+            _KEY_FILE.unlink()
+    except Exception:
         pass
 
 
 def show_key_status(key: str | None) -> str:
     if key:
-        return "API key is configured"
-    return "API key is not configured"
+        return "API key 已配置"
+    return "API key 未配置"
 
 
 def handle_command(text: str, agent) -> str | None:
