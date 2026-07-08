@@ -1116,7 +1116,7 @@ git commit -m "feat: add Tool ABC and ToolDispatcher [subagent: general]"
   - `check(call: ToolCall) -> GuardResult`
   - 黑名单命令 → BLOCK；确认列表命令 → NEED_CONFIRM；路径越界 → BLOCK；通过 → PASS
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_guardrail.py
@@ -1179,13 +1179,13 @@ def test_non_file_tools_pass():
     assert result == GuardResult.PASS
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_guardrail.py -v
 ```
 
-- [ ] **Step 3: 实现 Guardrail**
+- [x] **Step 3: 实现 Guardrail**
 
 ```python
 # src/guardrail/guardrail.py
@@ -1226,13 +1226,13 @@ class Guardrail:
         return GuardResult.PASS
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_guardrail.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/guardrail/guardrail.py tests/test_guardrail.py
