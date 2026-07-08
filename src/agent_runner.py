@@ -27,66 +27,97 @@ class AgentRunner:
         self._session = session_memory
         self._parser = ActionParser()
         self._max_iterations = max_iterations
+        self._stop = False
 
-    def run(self, user_input: str, on_progress=None) -> str:
+    def stop(self):
+        self._stop = True
+
+    def run(self, user_input: str, on_progress=None, on_confirm=None) -> str:
+        self._stop = False
         retry_count = 0
         iteration = 0
         self._store_history(user_input, "")
 
-        while iteration < self._max_iterations:
-            iteration += 1
+        try:
+            while not self._stop and iteration < self._max_iterations:
+                iteration += 1
 
-            context = self._context_builder.build(user_input)
-            response = self._provider.chat(context, self._build_tool_schemas())
-            action = self._parser.parse(response)
+                context = self._context_builder.build(user_input)
+                response = self._provider.chat(context, self._build_tool_schemas())
+                action = self._parser.parse(response)
 
-            if isinstance(action, Message):
-                if action.content:
-                    self._store_assistant(action.content)
-                    return action.content
-                return "Done."
+                if isinstance(action, Message):
+                    if action.content:
+                        self._store_assistant(action.content)
+                        return action.content
+                    return "Done."
 
-            if on_progress:
-                on_progress(f"[Tool] {action.name}({action.args})")
+                if on_progress:
+                    on_progress(f"[Tool] {action.name}({action.args})")
 
-            guard_result = self._guardrail.check(action)
-            if guard_result == GuardResult.BLOCK:
-                self._store_assistant(f"[BLOCKED] {action.name}")
-                return f"动作被护栏拦截: {action.name}"
+                guard_result = self._guardrail.check(action)
 
-            if guard_result == GuardResult.NEED_CONFIRM:
-                self._store_assistant(f"[NEED_CONFIRM] {action.name}")
-                return f"需要确认: {action.name} (输入 Y/N)"
+                if guard_result == GuardResult.BLOCK:
+                    msg = f"护栏拦截: {action.name}({action.args})。确认执行？"
+                    if on_confirm:
+                        approved = on_confirm(msg)
+                        if not approved:
+                            self._store_assistant(f"[用户拒绝] {action.name}")
+                            return f"用户取消了操作: {action.name}"
+                    else:
+                        self._store_assistant(f"[BLOCKED] {action.name}")
+                        return f"动作被护栏拦截: {action.name}"
 
-            result = self._dispatcher.dispatch(action)
-            self._store_tool_result(action, result)
+                elif guard_result == GuardResult.NEED_CONFIRM:
+                    msg = f"需要确认: {action.name}({action.args})。确认执行？"
+                    if on_confirm:
+                        approved = on_confirm(msg)
+                        if not approved:
+                            self._store_assistant(f"[用户拒绝] {action.name}")
+                            return f"用户取消了操作: {action.name}"
+                    else:
+                        self._store_assistant(f"[NEED_CONFIRM] {action.name}")
+                        return f"需要确认: {action.name} (输入 Y/N)"
 
-            if on_progress:
-                status = "OK" if result.status.value == "success" else "FAIL"
-                preview = (result.data or result.error)[:200]
-                on_progress(f"  -> {status}: {preview}")
+                if self._stop:
+                    return "已中断"
 
-            decision = self._feedback_loop.process(result, action.name, retry_count)
+                result = self._dispatcher.dispatch(action)
+                self._store_tool_result(action, result)
 
-            if decision.action == RetryAction.CONTINUE:
-                retry_count = 0
-                continue
-            elif decision.action in (RetryAction.RETRY, RetryAction.AUTO_FIX):
-                retry_count += 1
-                feedback = self._feedback_loop.build_feedback(result, action.name)
-                user_input = (
-                    f"Feedback: {feedback.summary}\n"
-                    f"Details: {feedback.details}\n"
-                    f"Suggestion: {feedback.suggestion}\n\n"
-                    f"Please fix the issue and try again."
-                )
-                self._store_history(user_input, "")
-                continue
-            elif decision.action == RetryAction.HITL:
-                return f"需要人工介入: {decision.reason}"
-            elif decision.action == RetryAction.STOP:
-                return f"已停止: {decision.reason}"
+                if on_progress:
+                    status = "OK" if result.status.value == "success" else "FAIL"
+                    preview = (result.data or result.error)[:200]
+                    on_progress(f"  -> {status}: {preview}")
 
+                decision = self._feedback_loop.process(result, action.name, retry_count)
+
+                if decision.action == RetryAction.CONTINUE:
+                    user_input = f"工具 {action.name} 执行完成。结果: {result.data or result.error}"
+                    self._store_history(user_input, "")
+                    retry_count = 0
+                    continue
+                elif decision.action in (RetryAction.RETRY, RetryAction.AUTO_FIX):
+                    retry_count += 1
+                    feedback = self._feedback_loop.build_feedback(result, action.name)
+                    user_input = (
+                        f"Feedback: {feedback.summary}\n"
+                        f"Details: {feedback.details}\n"
+                        f"Suggestion: {feedback.suggestion}\n\n"
+                        f"请修复问题后重试。"
+                    )
+                    self._store_history(user_input, "")
+                    continue
+                elif decision.action == RetryAction.HITL:
+                    return f"需要人工介入: {decision.reason}"
+                elif decision.action == RetryAction.STOP:
+                    return f"已停止: {decision.reason}"
+
+        except KeyboardInterrupt:
+            return "[已中断] 用户中断了操作"
+
+        if self._stop:
+            return "已中断"
         return "已停止: 达到最大迭代次数"
 
     def _store_history(self, user_input: str, assistant_response: str):
@@ -104,7 +135,7 @@ class AgentRunner:
     def _store_tool_result(self, action, result):
         history = self._session.load("history") or []
         status = "成功" if result.status.value == "success" else "失败"
-        history.append({"role": "assistant", "content": f"Tool {action.name} executed. Result: [{status}] {result.data or result.error}"})
+        history.append({"role": "assistant", "content": f"工具 {action.name} 执行完成。结果: [{status}] {result.data or result.error}"})
         self._session.save("history", history)
 
     def _build_tool_schemas(self) -> list[ToolSchema]:

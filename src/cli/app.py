@@ -65,9 +65,9 @@ def handle_command(text: str, agent) -> str | None:
         )
 
     if cmd == "/stop":
-        if agent and hasattr(agent, '_session'):
-            agent._session.save("history", [])
-        return "Session history cleared."
+        if agent:
+            agent.stop()
+        return "已发送中断信号。"
 
     if cmd == "/memory":
         if len(parts) > 1 and parts[1] == "--clear":
@@ -187,7 +187,17 @@ def main():
             continue
 
         print("思考中...")
-        result = agent.run(user_input, on_progress=print)
+
+        def on_confirm(message):
+            print(f"\n⚠️ {message}")
+            while True:
+                ans = input("确认执行？(y/n): ").strip().lower()
+                if ans in ("y", "yes"):
+                    return True
+                if ans in ("n", "no"):
+                    return False
+
+        result = agent.run(user_input, on_progress=print, on_confirm=on_confirm)
         print(f"\n{result}")
 
 
