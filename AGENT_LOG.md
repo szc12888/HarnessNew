@@ -439,6 +439,31 @@
 
 ---
 
+## 2026-07-08 16:00 阶段五：测试覆盖度加固（TDD）
+
+> 外部审查发现 3 个结构性缺口 + 1 个设计 hollow。逐条核实后修复。
+
+### 16:00 — 补测试 RED（commit `dcb937c`）
+
+- **SaveMemoryTool 零测试**：新增 `tests/test_save_memory.py`，3 个测试（保存成功、持久化可读、缺 key 参数报错）→ 直接通过（代码本就正确，缺的是测试）
+- **AgentRunner 空 name 防死循环未测**：`test_runner_empty_tool_name_stops_after_3` → 直接通过（代码本就正确）
+- **Guardrail `..` 路径穿越未显式测**：`test_path_traversal_with_dotdot_blocked` → 直接通过（`abspath` 已解析 `..`，代码安全）
+- **Analyzer 死分支**：2 个真 RED——`test_permission_error_detected_from_text`、`test_lint_error_detected_from_text`（Analyzer 只产出 3/6 枚举值，LINT_ERROR/PERMISSION_ERROR 端到端不可达）
+
+### 16:10 — Analyzer 设计修正 GREEN
+
+- **问题本质**：Analyzer 用 `tool_name` 做分发（run_test→TEST_FAILURE, shell→SHELL_ERROR），但 LINT_ERROR/PERMISSION_ERROR 本质是按 **error 内容**分类，不是按工具。分发维度选错，导致 RetryPolicy 的 AUTO_FIX/STOP 分支端到端死代码
+- **修正**：`shell` 及未知工具的 ERROR 不再直接返回 SHELL_ERROR，改为调用 `_classify_by_error_text(error, tool_name)`：
+  - error 含 `permission`/`access denied`/`errno 13` → PERMISSION_ERROR
+  - error 含 `lint`/`flake8`/`pylint`/`e501`/`line too long` → LINT_ERROR
+  - 其余 → SHELL_ERROR（summary 感知 tool_name：shell→"Shell error"，其他→"Error"）
+- **run_test 保持 tool_name 优先**：测试失败语义明确，无需文本解析
+- **效果**：RetryPolicy 的 5 个分支（CONTINUE/RETRY/AUTO_FIX/HITL/STOP）现在全部端到端可达——main contribution 不再是 hollow
+- **验证**：`pytest tests/ -q` → 175/175 passed（+8 新测试）
+- **教训**：`test_demo3` 用 `policy.decide()` 直调制造了"5 分支全覆盖"假象，隔离测试全绿掩盖了端到端只有 3 分支可达。机制测试必须穿过完整 FeedbackLoop，不能绕过 Analyzer 直测下游
+
+---
+
 ## 已知需求缺口（待处理）
 
 | 要求 | 状态 | 说明 |

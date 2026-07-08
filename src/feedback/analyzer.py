@@ -15,14 +15,25 @@ class FeedbackAnalyzer:
                 summary="Test failure",
                 details=result.error,
             )
-        if tool_name == "shell":
+        return self._classify_by_error_text(result.error or "", tool_name)
+
+    def _classify_by_error_text(self, error: str, tool_name: str = "") -> Feedback:
+        lower = error.lower()
+        if "permission" in lower or "access denied" in lower or "errno 13" in lower:
             return Feedback(
-                category=FailureCategory.SHELL_ERROR,
-                summary="Shell error",
-                details=result.error,
+                category=FailureCategory.PERMISSION_ERROR,
+                summary="Permission error",
+                details=error,
             )
+        if "lint" in lower or "flake8" in lower or "pylint" in lower or "e501" in lower or "line too long" in lower:
+            return Feedback(
+                category=FailureCategory.LINT_ERROR,
+                summary="Lint error",
+                details=error,
+            )
+        fallback_summary = "Shell error" if tool_name == "shell" else "Error"
         return Feedback(
             category=FailureCategory.SHELL_ERROR,
-            summary="Error",
-            details=result.error,
+            summary=fallback_summary,
+            details=error,
         )
