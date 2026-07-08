@@ -1630,7 +1630,7 @@ git commit -m "feat: add ReadFile, WriteFile, Shell, RunTest tools [subagent: ge
   - 成功 → SUCCESS
   - 其他错误 → PERMISSION_ERROR
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_analyzer.py
@@ -1685,13 +1685,13 @@ class TestFailureClassifier:
         assert result == FailureCategory.SUCCESS
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_analyzer.py -v
 ```
 
-- [ ] **Step 3: 实现 FeedbackAnalyzer + FailureClassifier**
+- [x] **Step 3: 实现 FeedbackAnalyzer + FailureClassifier**
 
 ```python
 # src/feedback/analyzer.py
@@ -1736,13 +1736,13 @@ class FailureClassifier:
         return feedback.category
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_analyzer.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/feedback/analyzer.py src/feedback/classifier.py tests/test_analyzer.py
