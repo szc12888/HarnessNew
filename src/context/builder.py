@@ -14,6 +14,7 @@ You have access to the following tools:
 Rules:
 - Always read a file before editing it.
 - Use relative paths or paths within the current working directory when writing files.
+- For large files (>200 lines), use shell with heredoc or echo to write in chunks, NOT write_file.
 - When tests fail, analyze the error and fix the code.
 - Do not execute dangerous commands (rm -rf, DROP TABLE, git push --force).
 - After completing the task, stop using tools and respond with a brief text summary in Chinese.

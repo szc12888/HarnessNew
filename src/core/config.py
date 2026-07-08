@@ -17,7 +17,7 @@ class LLMConfig(BaseModel):
     provider: str = "deepseek"
     model: str = "deepseek-v4-flash"
     base_url: str = "https://api.deepseek.com"
-    max_tokens: int = 4096
+    max_tokens: int = 8192
 
 
 class GuardrailConfig(BaseModel):

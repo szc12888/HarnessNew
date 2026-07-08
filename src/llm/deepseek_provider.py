@@ -57,8 +57,52 @@ class DeepSeekProvider(LLMProvider):
                 raw = tc.function.arguments
                 return json.loads(raw)
         except json.JSONDecodeError:
-            logger.warning("Failed to parse tool arguments: %s", raw[:200])
+            logger.warning("Failed to parse tool arguments (length=%d), attempting repair", len(raw))
+            return self._repair_arguments(raw)
         return {}
+
+    def _repair_arguments(self, raw: str) -> dict:
+        """尝试从截断的 JSON 中提取 path 和 content"""
+        import re
+        result = {}
+        m = re.search(r'"path"\s*:\s*"((?:[^"\\]|\\.)*)"', raw)
+        if m:
+            result["path"] = m.group(1).encode().decode('unicode_escape')
+        m = re.search(r'"content"\s*:\s*"', raw)
+        if m:
+            start = m.end()
+            remainder = raw[start:]
+            content_chars = []
+            i = 0
+            while i < len(remainder):
+                ch = remainder[i]
+                if ch == '\\' and i + 1 < len(remainder):
+                    nxt = remainder[i + 1]
+                    if nxt == 'n':
+                        content_chars.append('\n')
+                    elif nxt == 't':
+                        content_chars.append('\t')
+                    elif nxt == 'r':
+                        content_chars.append('\r')
+                    elif nxt == '"':
+                        content_chars.append('"')
+                    elif nxt == '\\':
+                        content_chars.append('\\')
+                    else:
+                        content_chars.append(nxt)
+                    i += 2
+                elif ch == '"':
+                    break
+                else:
+                    content_chars.append(ch)
+                    i += 1
+            result["content"] = "".join(content_chars)
+        m = re.search(r'"command"\s*:\s*"((?:[^"\\]|\\.)*)"', raw)
+        if m:
+            result["command"] = m.group(1).encode().decode('unicode_escape')
+        if result:
+            logger.info("Repaired arguments: keys=%s", list(result.keys()))
+        return result
 
     def tool_schema(self) -> list[ToolSchema]:
         return []
