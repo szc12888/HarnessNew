@@ -87,7 +87,22 @@ async function sendMessage() {
 async function loadConfig() {
   const r = await fetch('/api/config');
   const d = await r.json();
-  alert('API Key 状态: ' + (d.configured ? '已配置' : '未配置'));
+  if (d.configured) {
+    const change = confirm('API Key 已配置。是否重新设置？');
+    if (!change) return;
+  }
+  const key = prompt(d.configured ? '输入新的 API Key：' : 'API Key 未配置。输入你的 DeepSeek API Key：');
+  if (!key) return;
+  const resp = await fetch('/api/config', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({api_key: key})
+  });
+  const result = await resp.json();
+  if (resp.ok && result.configured) {
+    addMsg('API Key 已设置', 'bot');
+  } else {
+    addMsg(result.error || '设置失败', 'bot error');
+  }
 }
 
 async function loadMemory() {

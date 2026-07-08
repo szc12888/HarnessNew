@@ -75,6 +75,42 @@ docker run -it -e MY_AGENT_API_KEY=sk-你的key coding-agent
 docker run -p 5000:5000 -e MY_AGENT_API_KEY=sk-你的key coding-agent coding-agent-web
 ```
 
+## 云部署
+
+项目默认以 WebUI 模式启动（Dockerfile `CMD python -m src.webui.app`，端口 5000）。以下以腾讯云 CVM + Docker 为例：
+
+```bash
+# 1. SSH 登录服务器
+ssh ubuntu@你的公网IP
+
+# 2. 安装 Docker（如未安装）
+sudo apt update && sudo apt install -y docker.io
+sudo systemctl enable --now docker
+
+# 3. 拉代码并构建
+git clone https://github.com/szc12888/HarnessNew.git
+cd HarnessNew
+docker build -t coding-agent .
+
+# 4. 运行容器（通过环境变量注入 key）
+docker run -d --name coding-agent --restart always \
+  -p 5000:5000 -e MY_AGENT_API_KEY=sk-你的key coding-agent
+```
+
+在腾讯云控制台开放安全组 5000 端口后，浏览器访问 `http://公网IP:5000` 即可使用。
+
+**也可以在网页端设置 key**：访问 WebUI 后点击「配置」按钮，输入 API Key。keyring 不可用时自动回退到文件存储（`~/.coding_agent_key`，XOR 加密）。
+
+更新代码后重新部署：
+
+```bash
+cd HarnessNew && git pull
+docker stop coding-agent && docker rm coding-agent
+docker build -t coding-agent .
+docker run -d --name coding-agent --restart always \
+  -p 5000:5000 -e MY_AGENT_API_KEY=sk-你的key coding-agent
+```
+
 ## 凭据安全
 
 - API key 通过 `keyring` 存入系统凭据管理器（Windows Credential Manager）
