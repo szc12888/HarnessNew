@@ -1,108 +1,117 @@
-# Coding Agent Harness
+# Coding Agent Harness（编码智能体）
 
-An interactive terminal-based coding agent system. Agent = LLM + Harness: the LLM decides what to do next, the harness handles tool dispatch, guardrails, feedback loops, context management, and memory persistence.
+一个交互式终端编码智能体系统。核心等式：**Agent = LLM + Harness**——LLM 只负责决定"下一步做什么"，其余决策封装、工具分发、治理护栏、反馈闭环、上下文管理、记忆持久化全部由 harness 代码实现。
 
-## Install
+AI4SE 期末项目 · A · Coding Agent Harness
 
-Requires Python 3.11+.
+## 安装
+
+需要 Python 3.11+
 
 ```bash
-git clone <repo-url>
-cd <project-dir>
+git clone https://github.com/szc12888/HarnessNew.git
+cd HarnessNew
 pip install -e ".[dev]"
 ```
 
-## Run
+## 运行
 
 ```bash
 python -m src.cli.app
 ```
 
-### Commands
+首次运行会提示配置 API key。使用 `/config --setkey` 输入你的 DeepSeek API key（隐藏输入，不显示明文）。
 
-| Command | Description |
-|---|---|
-| `/help` | Show available commands |
-| `/config` | Show current configuration |
-| `/config --setkey` | Set API key (stored in system credential manager) |
-| `/config --clearkey` | Clear stored API key |
-| `/memory` | Show project memory |
-| `/memory --clear` | Clear project memory |
-| `/stop` | Stop the agent |
-| `/quit` | Quit the application |
-| `/exit` | Exit the application |
+### 命令列表
 
-## Test
+| 命令 | 说明 |
+|------|------|
+| `/help` | 显示帮助 |
+| `/config` | 查看 API key 配置状态（不显示明文） |
+| `/config --setkey` | 设置 API key（存入系统凭据管理器） |
+| `/config --clearkey` | 清除已存储的 API key |
+| `/memory` | 查看项目记忆 |
+| `/memory --clear` | 清空项目记忆 |
+| `/stop` | 清空会话历史 |
+| `/quit` / `/exit` | 退出程序 |
+
+## 测试
 
 ```bash
-pytest tests/ -v
+pytest tests/ -v                          # 全量测试（Mock LLM，无需网络）
+pytest tests/ -v -k "not llm_providers"   # 跳过 LLM 供应商测试
+pytest tests/test_mechanism_demo.py -v    # 机制演示测试
 ```
 
 ## Docker
 
 ```bash
 docker build -t coding-agent .
-docker run -it -e MY_AGENT_API_KEY=sk-xxx coding-agent
+docker run -it -e MY_AGENT_API_KEY=sk-你的key coding-agent
 ```
 
-## Security
+## 凭据安全
 
-API keys are stored via `keyring` (Windows Credential Manager) and never appear in source code, configuration files, logs, or git history. The `/config` command shows only "configured" or "not configured" status — never the plaintext key. In Docker containers where keyring is unavailable, the environment variable `MY_AGENT_API_KEY` is used as a fallback.
+- API key 通过 `keyring` 存入系统凭据管理器（Windows Credential Manager）
+- 不写入源码、配置文件、日志或 Git 历史
+- `/config` 查看状态时只显示"已配置"或"未配置"，不回显明文
+- Docker 容器内 keyring 不可用时，回退使用环境变量 `MY_AGENT_API_KEY`（明文风险，仅限容器内使用）
 
-## Directory Structure
+## 已知限制
+
+- 流式输出为规划项（当前以状态指示器呈现）
+- 会话历史全量加载，无滑动窗口 / token 预算
+- 无 WebUI（仅 CLI，接口已预留）
+- keyring 凭据管理仅在 Windows 测试过
+
+## 目录结构
 
 ```
 .
-├── .github/workflows/ci.yml   # CI pipeline (unit-test + build-docker)
-├── Dockerfile                  # Container build
-├── README.md                   # This file
-├── SPEC.md                     # Full specification
-├── PLAN.md                     # Implementation plan
-├── config.yaml                 # Application configuration
-├── pyproject.toml              # Python project metadata
+├── .github/workflows/ci.yml   # CI 流水线（unit-test + build-docker）
+├── Dockerfile                  # 容器构建
+├── README.md                   # 本文件
+├── SPEC.md                     # 完整规约文档
+├── PLAN.md                     # 实现计划
+├── SPEC_PROCESS.md             # 过程文档
+├── AGENT_LOG.md                # 智能体协作日志
+├── config.yaml                 # 应用配置
+├── pyproject.toml              # Python 项目元数据
 ├── src/
-│   ├── agent_runner.py         # Main agent loop
-│   ├── cli/app.py              # Interactive CLI
+│   ├── agent_runner.py         # Agent 主循环
+│   ├── cli/app.py              # 交互式 CLI
 │   ├── core/
-│   │   ├── config.py           # Configuration system
-│   │   └── types.py            # Core data types
+│   │   ├── config.py           # 配置系统
+│   │   └── types.py            # 核心数据类型
 │   ├── llm/
-│   │   ├── provider.py         # LLMProvider ABC
+│   │   ├── provider.py         # LLMProvider 抽象基类
 │   │   ├── deepseek_provider.py
 │   │   ├── openai_provider.py
-│   │   └── mock_provider.py    # Deterministic mock for testing
+│   │   └── mock_provider.py    # Mock LLM（确定性测试用）
 │   ├── tools/
-│   │   ├── base.py             # Tool ABC
-│   │   ├── dispatcher.py       # ToolDispatcher
+│   │   ├── base.py             # Tool 抽象基类
+│   │   ├── dispatcher.py       # 工具分发器
 │   │   ├── read_file.py
 │   │   ├── write_file.py
 │   │   ├── shell.py
 │   │   └── run_test.py
 │   ├── guardrail/
-│   │   └── guardrail.py        # Safety guardrails
+│   │   └── guardrail.py        # 安全护栏
 │   ├── feedback/
-│   │   ├── analyzer.py
-│   │   ├── classifier.py
-│   │   ├── formatter.py
-│   │   ├── retry_policy.py     # 5-decision retry engine
-│   │   └── loop.py
+│   │   ├── analyzer.py         # 反馈分析器
+│   │   ├── classifier.py       # 失败分类器
+│   │   ├── formatter.py        # 反馈格式化器
+│   │   ├── retry_policy.py     # 五分支重试决策引擎
+│   │   └── loop.py             # 反馈闭环总成
 │   ├── context/
-│   │   └── builder.py
+│   │   └── builder.py          # 上下文构建器
 │   └── memory/
-│       ├── store.py            # MemoryStore ABC
-│       ├── session_memory.py
-│       └── project_memory.py
+│       ├── store.py            # MemoryStore 抽象基类
+│       ├── session_memory.py   # 会话内存
+│       └── project_memory.py   # 持久化项目记忆
 └── tests/
-    ├── test_infra.py           # Infrastructure tests (CI, Dockerfile, README)
-    ├── test_agent_runner.py
-    ├── test_llm_providers.py
-    ├── test_llm_providers_live.py
+    ├── test_infra.py           # 基础设施测试（CI、Dockerfile、README）
+    ├── test_agent_runner.py    # Agent 主循环测试
+    ├── test_mechanism_demo.py  # 机制演示测试
     └── ...
 ```
-
-## Known Limitations
-
-- No streaming output (status indicator + progress callback used instead)
-- No sliding window for conversation history
-- No WebUI (interface reserved but not implemented)
-- keyring integration tested on Windows only
