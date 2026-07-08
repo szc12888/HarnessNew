@@ -2177,7 +2177,7 @@ git commit -m "feat: add FeedbackLoop orchestrator [subagent: general]"
   - `build(user_input: str, feedback: StructuredFeedback | None = None) -> list[Message]`
   - 组装顺序：system prompt → project memory → 对话历史 → feedback → 用户输入
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_context_builder.py
@@ -2230,13 +2230,13 @@ class TestContextBuilder:
         assert len(messages) >= 4
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_context_builder.py -v
 ```
 
-- [ ] **Step 3: 实现 ContextBuilder**
+- [x] **Step 3: 实现 ContextBuilder**
 
 ```python
 # src/context/builder.py
@@ -2304,13 +2304,13 @@ class ContextBuilder:
         return "\n".join(parts)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_context_builder.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/context/builder.py tests/test_context_builder.py
