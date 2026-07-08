@@ -52,6 +52,14 @@ class AgentRunner:
                         return action.content
                     return "Done."
 
+                if not action.name:
+                    user_input = "工具调用缺少函数名，请重新调用。"
+                    self._store_history(user_input, "")
+                    retry_count += 1
+                    if retry_count >= 3:
+                        return "已停止: 工具调用连续3次无效"
+                    continue
+
                 if on_progress:
                     on_progress(f"[Tool] {action.name}({action.args})")
 

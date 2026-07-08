@@ -1,7 +1,10 @@
 import json
+import logging
 from openai import OpenAI
 from src.core.types import Message, ToolCall
 from src.llm.provider import LLMProvider, ChatResponse, ToolSchema
+
+logger = logging.getLogger(__name__)
 
 
 class OpenAIProvider(LLMProvider):
@@ -35,12 +38,30 @@ class OpenAIProvider(LLMProvider):
         if choice.tool_calls:
             tool_calls = []
             for tc in choice.tool_calls:
-                try:
-                    args = json.loads(tc.function.arguments)
-                except json.JSONDecodeError:
-                    args = {}
-                tool_calls.append(ToolCall(name=tc.function.name, args=args))
-        return ChatResponse(content=choice.content or "", tool_calls=tool_calls)
+                args = self._parse_arguments(tc)
+                name = tc.function.name if tc.function else ""
+                if not name:
+                    logger.warning("Tool call missing function name, skipping")
+                    continue
+                if not args:
+                    logger.warning("Tool call %s has empty args, asking LLM to retry", name)
+                tool_calls.append(ToolCall(name=name, args=args))
+            if not tool_calls:
+                tool_calls = None
+        content = choice.content or ""
+        if not tool_calls and not content:
+            content = "请提供具体的工具调用参数或回复文本。"
+        return ChatResponse(content=content, tool_calls=tool_calls)
+
+    def _parse_arguments(self, tc) -> dict:
+        raw = ""
+        try:
+            if tc.function and tc.function.arguments:
+                raw = tc.function.arguments
+                return json.loads(raw)
+        except json.JSONDecodeError:
+            logger.warning("Failed to parse tool arguments: %s", raw[:200])
+        return {}
 
     def tool_schema(self) -> list[ToolSchema]:
         return []
