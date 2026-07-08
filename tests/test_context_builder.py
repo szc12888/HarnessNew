@@ -13,6 +13,10 @@ class TestContextBuilder:
         self.project = ProjectMemory(os.path.join(self.tmpdir, "memory.json"))
         self.builder = ContextBuilder(self.session, self.project)
 
+    def teardown_method(self):
+        import shutil
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+
     def test_build_basic_message(self):
         messages = self.builder.build("hello")
         assert len(messages) >= 2
@@ -29,7 +33,8 @@ class TestContextBuilder:
         messages = self.builder.build("fix it", feedback=fb)
         user_msgs = [m for m in messages if m.role == "user"]
         assert len(user_msgs) >= 1
-        assert "Feedback" in user_msgs[0].content or "test_failure" in messages[-1].content
+        assert "Feedback" in user_msgs[0].content
+        assert "test_failure" in user_msgs[0].content
 
     def test_build_includes_project_memory(self):
         self.project.save("convention", "use snake_case")
@@ -45,3 +50,6 @@ class TestContextBuilder:
         ])
         messages = self.builder.build("add tests")
         assert len(messages) >= 4
+        roles = [m.role for m in messages]
+        assert "user" in roles[1:3]
+        assert "assistant" in roles[1:3]
