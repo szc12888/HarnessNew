@@ -41,19 +41,19 @@ def test_mock_provider_returns_preset_responses():
     text_resp = ChatResponse(content="hello")
     provider = MockProvider(responses=[tool_call_resp, text_resp])
 
-    first = provider.chat(messages=[])
+    first = provider.chat([], [])
     assert first.tool_calls is not None
     assert len(first.tool_calls) == 1
     assert first.tool_calls[0].name == "read_file"
 
-    second = provider.chat(messages=[])
+    second = provider.chat([], [])
     assert second.content == "hello"
     assert second.tool_calls is None
 
 
 def test_mock_provider_returns_empty_for_no_responses():
     provider = MockProvider(responses=[])
-    result = provider.chat(messages=[])
+    result = provider.chat([], [])
     assert result.content == ""
     assert result.tool_calls is None
 
