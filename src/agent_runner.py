@@ -95,7 +95,7 @@ class AgentRunner:
 
                 if on_progress:
                     status = "OK" if result.status.value == "success" else "FAIL"
-                    preview = (result.data or result.error)[:200]
+                    preview = (result.data or result.error)[:2000]
                     on_progress(f"  -> {status}: {preview}")
 
                 decision = self._feedback_loop.process(result, action.name, retry_count)
