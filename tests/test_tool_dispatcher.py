@@ -37,6 +37,23 @@ class FailingTool(Tool):
         return ToolResult(status=ToolStatus.ERROR, error="intentional failure")
 
 
+class RaisingTool(Tool):
+    @property
+    def name(self) -> str:
+        return "raising"
+
+    @property
+    def description(self) -> str:
+        return "Always raises"
+
+    @property
+    def parameters(self) -> dict:
+        return {"type": "object", "properties": {}}
+
+    def execute(self, params: dict) -> ToolResult:
+        raise RuntimeError("boom")
+
+
 def test_register_and_dispatch():
     dispatcher = ToolDispatcher()
     dispatcher.register(MockTool())
@@ -73,3 +90,11 @@ def test_register_duplicate_tool_overwrites():
     dispatcher.register(MockTool())
     dispatcher.register(MockTool())
     assert len(dispatcher.list_tools()) == 1
+
+
+def test_dispatch_unexpected_exception():
+    dispatcher = ToolDispatcher()
+    dispatcher.register(RaisingTool())
+    result = dispatcher.dispatch(ToolCall(name="raising", args={}))
+    assert result.status == ToolStatus.ERROR
+    assert "boom" in result.error
