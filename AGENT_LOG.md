@@ -148,3 +148,17 @@
 - **教训**：
   1. 写代码和审查必须派 subagent，不能自己动手
   2. 每个 task 完成后必须停顿做两阶段审查，不能跳过
+
+### 2026-07-08 — Task 4: LLMProvider ABC + MockProvider (RED → GREEN → REVIEW)
+
+- **技能**：`subagent-driven-development`
+- **Subagent A (RED)**：写 `tests/test_llm_provider.py`，7 个测试
+- **RED commit**：`119486a` — test: add T4 LLMProvider tests (RED) [subagent: general]
+- **Subagent B (GREEN)**：实现 `src/llm/provider.py` + `src/llm/mock_provider.py`
+- **GREEN commit**：`5799041` — feat: add LLMProvider ABC and MockProvider (GREEN) [subagent: general]
+- **Subagent C (修复)**：修复测试 bug — `chat(messages=[])` 缺少 `tools` 参数 → `chat([], [])`
+- **Subagent D (审查)**：两阶段审查通过。发现 3 个轻微问题：未用 import、缺少耗尽测试、参数命名偏差
+- **Subagent E (修复)**：移除未用 `Message` import、添加第三次 chat() 验证耗尽行为、`responses` → `mock_responses`
+- **审查修复 commit**：`3456ba4` — fix: T4 review fixes [subagent: general]
+- **验证**：`pytest tests/test_llm_provider.py -v` → 7/7 passed
+- **文件**：`src/llm/provider.py`, `src/llm/mock_provider.py`, `tests/test_llm_provider.py`

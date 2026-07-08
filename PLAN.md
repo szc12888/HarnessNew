@@ -504,7 +504,7 @@ git commit -m "feat: add config system with pydantic [subagent: general]"
   - `LLMProvider(ABC)` with `chat(messages: list[Message], tools: list[ToolSchema]) -> ChatResponse`
   - `MockProvider(mock_responses: list[ChatResponse])` - 按顺序返回预设响应
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_llm_provider.py
@@ -574,13 +574,13 @@ def test_mock_provider_tool_schema():
     assert provider.tool_schema() == []
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_llm_provider.py -v
 ```
 
-- [ ] **Step 3: 实现 LLMProvider ABC + MockProvider**
+- [x] **Step 3: 实现 LLMProvider ABC + MockProvider**
 
 ```python
 # src/llm/provider.py
@@ -634,13 +634,13 @@ class MockProvider(LLMProvider):
         return []
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_llm_provider.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/llm/provider.py src/llm/mock_provider.py tests/test_llm_provider.py
