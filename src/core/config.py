@@ -1,5 +1,16 @@
 from pydantic import BaseModel
 import yaml
+import os
+
+
+def _find_config(path: str) -> str:
+    if os.path.isfile(path):
+        return path
+    pkg_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    candidate = os.path.join(pkg_dir, "config.yaml")
+    if os.path.isfile(candidate):
+        return candidate
+    return path
 
 
 class LLMConfig(BaseModel):
@@ -32,6 +43,7 @@ class AppConfig(BaseModel):
 
 
 def load_config(path: str = "config.yaml") -> AppConfig:
+    path = _find_config(path)
     with open(path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
     return AppConfig(**data)
