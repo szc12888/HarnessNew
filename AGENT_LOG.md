@@ -126,3 +126,12 @@
 - **修复**：补全上述 4 处断言，新增 `test_tool_call_default_factory`
 - **commit**：`94f1456` fix: complete T2 test assertions and add default factory test [subagent: general]
 - **验证**：`pytest tests/test_types.py -v` → 11/11 passed
+
+### 2026-07-08 — Task 3: 配置系统 (RED → GREEN)
+
+- **技能**：`subagent-driven-development`
+- **RED commit**：`a94d93b` — test: add T3 config system tests (RED) [subagent: general]
+- **GREEN commit**：`9caa06d` — feat: add config system with pydantic (GREEN) [subagent: general]
+- **文件**：`src/core/config.py` + `tests/test_config.py`
+- **验证**：`pytest tests/test_config.py -v` → 2/2 passed
+- **内容**：LLMConfig, GuardrailConfig, RetryConfig, ShellConfig, AppConfig, load_config()

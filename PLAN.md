@@ -69,7 +69,7 @@
 **Interfaces:**
 - Produces: 项目目录结构、依赖声明、默认配置
 
-- [ ] **Step 1: 创建 pyproject.toml**
+- [x] **Step 1: 创建 pyproject.toml**
 
 ```toml
 [build-system]
@@ -104,7 +104,7 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 ```
 
-- [ ] **Step 2: 创建 config.yaml**
+- [x] **Step 2: 创建 config.yaml**
 
 ```yaml
 llm:
@@ -136,13 +136,13 @@ shell:
   timeout: 30
 ```
 
-- [ ] **Step 3: 创建目录结构和 __init__.py 文件**
+- [x] **Step 3: 创建目录结构和 __init__.py 文件**
 
 ```bash
 mkdir -p src/core src/llm src/tools src/guardrail src/feedback src/context src/memory src/cli src/webui tests
 ```
 
-- [ ] **Step 4: 创建 .gitignore**
+- [x] **Step 4: 创建 .gitignore**
 
 ```
 __pycache__/
@@ -158,13 +158,13 @@ build/
 workspace/
 ```
 
-- [ ] **Step 5: 验证**
+- [x] **Step 5: 验证**
 
 ```bash
 python -c "import src; print('OK')"
 ```
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -192,7 +192,7 @@ git commit -m "feat: add project scaffolding [subagent: general]"
   - `Message(role: str, content: str)`
   - `GuardResult(PASS, BLOCK, NEED_CONFIRM)` enum
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_types.py
@@ -268,13 +268,13 @@ def test_guard_result_values():
     assert GuardResult.NEED_CONFIRM.value == "need_confirm"
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_types.py -v
 ```
 
-- [ ] **Step 3: 实现核心数据类型**
+- [x] **Step 3: 实现核心数据类型**
 
 ```python
 # src/core/types.py
@@ -352,13 +352,13 @@ class GuardResult(Enum):
     NEED_CONFIRM = "need_confirm"
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_types.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/core/types.py tests/test_types.py
@@ -383,7 +383,7 @@ git commit -m "feat: add core data types [subagent: general]"
   - `AppConfig(llm: LLMConfig, workspace: str, guardrail: GuardrailConfig, retry: RetryConfig, shell: ShellConfig)`
   - `load_config(path: str = "config.yaml") -> AppConfig`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_config.py
@@ -425,13 +425,13 @@ def test_load_config_custom():
         os.unlink(path)
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 ```bash
 pytest tests/test_config.py -v
 ```
 
-- [ ] **Step 3: 实现配置系统**
+- [x] **Step 3: 实现配置系统**
 
 ```python
 # src/core/config.py
@@ -474,13 +474,13 @@ def load_config(path: str = "config.yaml") -> AppConfig:
     return AppConfig(**data)
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 ```bash
 pytest tests/test_config.py -v
 ```
 
-- [ ] **Step 5: Commit（绿）**
+- [x] **Step 5: Commit（绿）**
 
 ```bash
 git add src/core/config.py tests/test_config.py
