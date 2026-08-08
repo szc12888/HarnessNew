@@ -28,6 +28,16 @@ class RunTestTool(Tool):
         command = params["command"]
         cwd = params.get("cwd", ".")
         timeout = params.get("timeout", 120)
+        if timeout is None:
+            timeout = 120
+        try:
+            # 钳制上限，防止 LLM 传入超大 timeout 让阻塞保护失效；
+            # 负数/零回退默认值，避免 subprocess 报晦涩错误或立即超时
+            timeout = min(int(timeout), 300)
+            if timeout <= 0:
+                timeout = 120
+        except (TypeError, ValueError):
+            timeout = 120
         try:
             result = subprocess.run(
                 command,
@@ -42,6 +52,6 @@ class RunTestTool(Tool):
                 return ToolResult(status=ToolStatus.SUCCESS, data=output)
             return ToolResult(status=ToolStatus.ERROR, error=output)
         except subprocess.TimeoutExpired:
-            return ToolResult(status=ToolStatus.ERROR, error=f"Command timed out after 120s")
+            return ToolResult(status=ToolStatus.ERROR, error=f"Command timed out after {timeout}s")
         except Exception as e:
             return ToolResult(status=ToolStatus.ERROR, error=str(e))

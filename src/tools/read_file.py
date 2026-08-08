@@ -31,8 +31,16 @@ class ReadFileTool(Tool):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 lines = f.readlines()
+            if end is not None and end < 1:
+                return ToolResult(status=ToolStatus.ERROR, error="end_line 必须大于等于 1")
             if start is not None:
-                start_idx = max(0, start - 1)
+                if start < 1:
+                    return ToolResult(status=ToolStatus.ERROR, error="start_line 必须大于等于 1")
+                if end is not None and end < start:
+                    return ToolResult(status=ToolStatus.ERROR, error="end_line 不能小于 start_line")
+                if start > len(lines):
+                    return ToolResult(status=ToolStatus.ERROR, error=f"start_line 超出文件行数（共 {len(lines)} 行）")
+                start_idx = start - 1
                 end_idx = end if end is not None else len(lines)
                 lines = lines[start_idx:end_idx]
             content = "".join(lines)

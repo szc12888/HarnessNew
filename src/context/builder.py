@@ -1,4 +1,4 @@
-from src.core.types import Message, StructuredFeedback
+from src.core.types import Message
 from src.memory.store import MemoryStore
 
 
@@ -29,7 +29,12 @@ class ContextBuilder:
         self._session = session_memory
         self._project = project_memory
 
-    def build(self, user_input: str, feedback: StructuredFeedback | None = None) -> list[Message]:
+    @property
+    def project(self) -> MemoryStore:
+        """对外暴露项目记忆存储，避免外部直接访问私有字段"""
+        return self._project
+
+    def build(self, user_input: str, skip_if_last_duplicate: bool = False) -> list[Message]:
         messages = []
 
         project_context = self._build_project_context()
@@ -40,19 +45,26 @@ class ContextBuilder:
 
         history = self._session.load("history") or []
         for entry in history:
-            messages.append(Message(role=entry["role"], content=entry["content"]))
+            # 畸形条目（缺 role/content 或非 dict）直接跳过，避免 KeyError 崩循环
+            if not isinstance(entry, dict):
+                continue
+            role = entry.get("role")
+            content = entry.get("content")
+            if role not in ("user", "assistant", "system") or content is None:
+                continue
+            messages.append(Message(role=role, content=str(content)))
 
-        if feedback:
-            feedback_text = (
-                f"Feedback from previous action:\n"
-                f"Status: {feedback.status}\n"
-                f"Type: {feedback.type}\n"
-                f"Summary: {feedback.summary}\n"
-                f"Details: {feedback.details}\n"
-                f"Suggestion: {feedback.suggestion}"
-            )
-            messages.append(Message(role="user", content=feedback_text))
-
+        # 去重仅在 runner 首轮 build 显式开启（skip_if_last_duplicate=True）时生效：
+        # 首轮 history 刚存入与本次追加是同一份输入，跳过追加避免双写；
+        # 跨 run 的相同输入（第二轮起）必须照常追加，否则用户重复请求被吞
+        if skip_if_last_duplicate:
+            last = history[-1] if history else None
+            if (
+                isinstance(last, dict)
+                and last.get("role") == "user"
+                and last.get("content") == user_input
+            ):
+                return messages
         messages.append(Message(role="user", content=user_input))
         return messages
 

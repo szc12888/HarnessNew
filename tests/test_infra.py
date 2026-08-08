@@ -47,6 +47,28 @@ def test_ci_config_has_build_docker_job():
         "build-docker job must contain a docker-related step"
 
 
+# 通用要求 §5.6 要求 .gitlab-ci.yml（GitLab CI）也必须包含 unit-test job
+
+def test_gitlab_ci_config_exists():
+    ci_path = os.path.join(PROJECT_ROOT, ".gitlab-ci.yml")
+    assert os.path.isfile(ci_path), f".gitlab-ci.yml not found at {ci_path}"
+
+
+def test_gitlab_ci_config_is_valid_yaml():
+    ci_path = os.path.join(PROJECT_ROOT, ".gitlab-ci.yml")
+    parsed = yaml.safe_load(_read_file(ci_path))
+    assert isinstance(parsed, dict), ".gitlab-ci.yml must be a valid YAML mapping"
+
+
+def test_gitlab_ci_config_has_unit_test_job():
+    ci_path = os.path.join(PROJECT_ROOT, ".gitlab-ci.yml")
+    parsed = yaml.safe_load(_read_file(ci_path))
+    assert "unit-test" in parsed, ".gitlab-ci.yml must contain a 'unit-test' job"
+    unit = parsed["unit-test"]
+    assert isinstance(unit, dict), "unit-test job must be a mapping"
+    assert "script" in unit, "unit-test job must specify a script"
+
+
 # ---------------------------------------------------------------------------
 # Dockerfile
 # ---------------------------------------------------------------------------

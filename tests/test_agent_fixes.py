@@ -92,6 +92,91 @@ class TestToolResultFeedback:
         result = runner.run("test")
         assert "finished" in result
 
+    def test_original_input_appears_once_in_first_call(self):
+        """原始用户输入不应被双写（history + build 追加），首轮上下文里只出现一次"""
+        responses = [
+            ChatResponse(content="", tool_calls=[ToolCall(name="echo", args={"msg": "hello"})]),
+            ChatResponse(content="done"),
+        ]
+        runner = _make_runner(responses)
+        runner.run("my special task 12345")
+
+        provider = runner._provider
+        assert len(provider.received_messages) == 2
+        first_call = provider.received_messages[0]
+        user_contents = [m.content for m in first_call if m.role == "user"]
+        assert user_contents.count("my special task 12345") == 1
+
+    def test_tool_result_appears_once_in_context(self):
+        """同一工具结果在构建的 messages 中只出现一次（assistant 记录），且仍必须出现在上下文里"""
+        responses = [
+            ChatResponse(content="", tool_calls=[ToolCall(name="echo", args={"msg": "hello"})]),
+            ChatResponse(content="done"),
+        ]
+        runner = _make_runner(responses)
+        runner.run("my special task 12345")
+
+        provider = runner._provider
+        assert len(provider.received_messages) == 2
+        second_call = provider.received_messages[1]
+        hits = [m.content for m in second_call if "echo: hello" in m.content]
+        assert len(hits) == 1, "工具结果内容不应重复出现"
+        # 原始任务与结果仍然保留在上下文中，保证轮次上下文完整
+        assert any(m.role == "user" and m.content == "my special task 12345" for m in second_call)
+        assert any(m.role == "assistant" and "echo: hello" in m.content for m in second_call)
+
+    def test_same_input_across_runs_not_suppressed(self):
+        """连续两轮相同输入：第二轮上下文里该输入仍作为新指令追加出现，不被去重吞掉"""
+        session = SessionMemory()
+        tmpdir = tempfile.mkdtemp()
+        dispatcher = ToolDispatcher()
+        dispatcher.register(EchoTool())
+        provider = RecordingProvider([
+            ChatResponse(content="", tool_calls=[ToolCall(name="echo", args={"msg": "a"})]),
+            ChatResponse(content="done one"),
+            ChatResponse(content="done two"),
+        ])
+        runner = AgentRunner(
+            provider=provider,
+            dispatcher=dispatcher,
+            guardrail=Guardrail(workspace=tmpdir, blacklist=[], confirm_list=[]),
+            feedback_loop=FeedbackLoop(max_retries=3),
+            context_builder=ContextBuilder(session, ProjectMemory(os.path.join(tmpdir, "m.json"))),
+            session_memory=session,
+            max_iterations=10,
+        )
+        runner.run("repeat me")
+        runner.run("repeat me")
+
+        second_round_first_call = provider.received_messages[2]
+        user_msgs = [m.content for m in second_round_first_call if m.role == "user"]
+        # 历史 2 份副本（第 1 轮 + 本轮 _store_history）+ 新追加 1 份 = 3；
+        # 修复前去重会吞掉追加，只剩历史里的 2 份
+        assert user_msgs.count("repeat me") == 3
+        assert second_round_first_call[-1].role == "user"
+        assert second_round_first_call[-1].content == "repeat me"
+
+    def test_large_tool_result_truncated_when_stored(self):
+        """大体积工具结果入库前应截断（2000 字符 + 省略标记），避免历史每轮膨胀"""
+        big_data = "d" * 5000
+        responses = [
+            ChatResponse(content="", tool_calls=[ToolCall(name="echo", args={"msg": big_data})]),
+            ChatResponse(content="done"),
+        ]
+        runner = _make_runner(responses)
+        runner.run("test")
+
+        history = runner._session.load("history")
+        stored = [
+            e["content"] for e in history
+            if e["role"] == "assistant" and "执行完成" in e["content"]
+        ]
+        assert len(stored) == 1
+        assert "已截断" in stored[0]
+        assert len(stored[0]) < 2100
+        # 关键头部内容保留
+        assert stored[0].startswith("工具 echo 执行完成。结果: [成功] echo: ddd")
+
 
 class TestCtrlCInterrupt:
     """Bug #1: Ctrl+C 应中断并返回，不崩溃"""

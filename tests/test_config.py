@@ -1,6 +1,7 @@
 import tempfile
 import os
 import yaml
+import pytest
 from src.core.config import load_config
 
 
@@ -41,3 +42,9 @@ def test_load_config_custom():
         assert config.shell.timeout == 60
     finally:
         os.unlink(path)
+
+
+def test_load_config_explicit_missing_path_raises():
+    """显式传入不存在的配置文件应报错，而不是静默回退包根"""
+    with pytest.raises(FileNotFoundError):
+        load_config("nonexistent_config_xyz.yaml")

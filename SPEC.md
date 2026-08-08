@@ -70,6 +70,7 @@ while 未停机 and 迭代 < 上限:
 | WriteFileTool | 创建/覆盖文件，或按行区间替换 | 写入失败 → 错误信息 |
 | ShellTool | 执行 shell 命令（超时 + cwd） | 超时/非零退出 → 错误信息 |
 | RunTestTool | 运行测试命令，捕获 stdout/stderr | 测试失败 → 返回失败详情 |
+| SaveMemoryTool | 保存键值对到项目记忆（key ≤128 字符、禁止控制字符） | key 为空/超长/含控制字符或保存失败 → 错误信息 |
 
 每个工具暴露 `name`, `description`, `parameters` (JSON Schema)，`execute(params) → ToolResult`。
 
@@ -108,6 +109,8 @@ RetryPolicy.decide(category, retry_count) → RetryDecision
 | PERMISSION_ERROR | 无权限 | STOP |
 | SUCCESS | 成功 | CONTINUE（清空 feedback，等待 LLM 下一轮自决） |
 
+> **实现说明**：护栏在工具 dispatch 前由 AgentRunner 内联拦截（黑名单直接 BLOCK，确认列表走 `on_confirm` 人工确认），拦截结果**不进入**执行后的 FeedbackLoop，因此生产路径上 `GUARDRAIL_BLOCK` 决策由 AgentRunner 直接映射为 HITL/拦截语义；RetryPolicy 中的 `GUARDRAIL_BLOCK → HITL` 映射保留为统一决策语义（供单元测试与未来将护栏纳入闭环的扩展点）。
+
 **RetryPolicy 决策引擎**：返回五种决策 —— RETRY / AUTO_FIX / HITL / STOP / CONTINUE。纯代码逻辑，不依赖 LLM。每个分支有确定性单元测试覆盖。
 
 ### 3.6 上下文构建
@@ -116,7 +119,7 @@ RetryPolicy.decide(category, retry_count) → RetryDecision
 
 1. **System Prompt**：角色定义 + 可用工具列表 + 护栏规则
 2. **Memory**：从 ProjectMemory 检索的项目级约定和历史决策
-3. **Conversation**：当前会话的对话历史（全量加载，滑动窗口为规划项）
+3. **Conversation**：当前会话的对话历史（保留最近 200 条，滑动窗口为规划项）
 4. **Feedback**：上一轮反馈（仅在 retry 时注入）
 5. **User Input**：当前用户输入
 
@@ -221,14 +224,16 @@ src/
 │   ├── provider.py        # LLMProvider ABC
 │   ├── deepseek_provider.py  # DeepSeek 实现（默认）
 │   ├── openai_provider.py    # OpenAI 兼容实现
-│   └── mock_provider.py      # Mock LLM（确定性测试）
+│   ├── mock_provider.py      # Mock LLM（确定性测试）
+│   └── parser.py          # ActionParser（解析 LLM 响应 → ToolCall/Message）
 ├── tools/
 │   ├── base.py            # Tool ABC
 │   ├── dispatcher.py      # ToolDispatcher
 │   ├── read_file.py       # ReadFileTool
 │   ├── write_file.py      # WriteFileTool
 │   ├── shell.py           # ShellTool
-│   └── run_test.py        # RunTestTool
+│   ├── run_test.py        # RunTestTool
+│   └── save_memory.py     # SaveMemoryTool（项目记忆键值写入）
 ├── guardrail/
 │   └── guardrail.py       # Guardrail
 ├── feedback/
@@ -244,15 +249,15 @@ src/
 │   ├── session_memory.py  # 会话内存
 │   └── project_memory.py  # 持久化 JSON
 ├── cli/
-│   └── app.py             # 交互式 CLI
+│   └── app.py             # 交互式 CLI（后台线程 + /stop 中断 + 凭据存取）
 └── webui/
-    └── routes.py          # WebUI 接口预留（规划项）
+    └── app.py             # Flask WebUI（token 鉴权，默认仅本机访问）
 ```
 
 ### 5.3 外部依赖
 
 - **LLM**：DeepSeek API（默认，经 `base_url` 接入）；OpenAI API 兼容；MockProvider（确定性测试）
-- **凭据存储**：Windows Credential Manager（via `keyring`），Docker 内回退环境变量
+- **凭据存储**：Windows Credential Manager（via `keyring`）优先；keyring 不可用时回退加密文件——Windows 用 DPAPI（登录凭据保护），其他平台用 PBKDF2 + 主密码（`CODING_AGENT_MASTER_PASSWORD` 环境变量或交互输入）
 - **文件系统**：workspace 目录下的文件读写
 - **Shell**：系统 shell 执行命令
 
@@ -283,6 +288,7 @@ src/
 ### 7.1 凭据方案
 
 - **存储**：Windows Credential Manager，通过 `keyring` 库读写（service name: `mycodingagent`）
+- **回退**：keyring 失败 → 加密文件（Windows 用 DPAPI / 其他平台 PBKDF2 + 主密码，主密码来自 `CODING_AGENT_MASTER_PASSWORD` 环境变量或交互输入，详见 §5.3）
 - **录入**：首次运行引导用户隐藏输入，存入 keyring
 - **查看**：`/config` 显示"已配置"或"未配置"，不回显明文
 - **更新/清除**：`/config --setkey` / `/config --clearkey`
@@ -402,7 +408,6 @@ Docker 镜像：`docker build -t coding-agent .` → `docker run -it coding-agen
 |--------|---------|---------|
 | 真正的流式输出（接入 `LLMProvider.stream()`） | 未实现；CLI 用状态指示器 + 进度回调 | 接入 stream()，逐 token 打印 |
 | LINT_ERROR 的自动格式化/修复 | `AUTO_FIX` 当前等同 `RETRY`（回灌详情由 LLM 修正） | 接入 lint 工具 + 自动 `format`/`--fix` |
-| 会话历史滑动窗口 / token 预算 | `ContextBuilder` 全量加载历史 | 按 token 预算截断 + MemoryStore 摘要 |
+| 会话历史滑动窗口 / token 预算 | `SessionMemory` 历史上限 200 条（保留最近），工具结果全文入历史仍有膨胀风险 | 按 token 预算截断 + 结果摘要 |
 | 运行时配置热更新 | 仅 `/config --setkey` 后重建 Agent 间接生效 | 监听配置变更，热替换组件 |
 | Anthropic 适配器 | 未实现 | 后续扩展 |
-| WebUI | 接口预留（`src/webui/routes.py`），不实现 | FastAPI + 前端 |

@@ -29,3 +29,24 @@ class TestSaveMemoryTool:
             tool = SaveMemoryTool(mem)
             result = tool.execute({"value": "no key"})
             assert result.status == ToolStatus.ERROR
+
+    def test_save_memory_empty_key_rejected(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mem = ProjectMemory(os.path.join(tmpdir, "mem.json"))
+            tool = SaveMemoryTool(mem)
+            result = tool.execute({"key": "", "value": "x"})
+            assert result.status == ToolStatus.ERROR
+
+    def test_save_memory_overlong_key_rejected(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mem = ProjectMemory(os.path.join(tmpdir, "mem.json"))
+            tool = SaveMemoryTool(mem)
+            result = tool.execute({"key": "k" * 129, "value": "x"})
+            assert result.status == ToolStatus.ERROR
+
+    def test_save_memory_control_char_key_rejected(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mem = ProjectMemory(os.path.join(tmpdir, "mem.json"))
+            tool = SaveMemoryTool(mem)
+            result = tool.execute({"key": "bad\x00key", "value": "x"})
+            assert result.status == ToolStatus.ERROR

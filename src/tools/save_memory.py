@@ -27,8 +27,15 @@ class SaveMemoryTool(Tool):
         }
 
     def execute(self, params: dict) -> ToolResult:
+        key = params.get("key")
+        if not isinstance(key, str) or not key.strip():
+            return ToolResult(status=ToolStatus.ERROR, error="key 不能为空字符串")
+        if len(key) > 128:
+            return ToolResult(status=ToolStatus.ERROR, error="key 长度不能超过 128 个字符")
+        if any(ord(c) < 32 or ord(c) == 127 for c in key):
+            return ToolResult(status=ToolStatus.ERROR, error="key 不能包含控制字符")
         try:
-            self._memory.save(params["key"], params["value"])
-            return ToolResult(status=ToolStatus.SUCCESS, data=f"Saved: {params['key']}")
+            self._memory.save(key, params["value"])
+            return ToolResult(status=ToolStatus.SUCCESS, data=f"Saved: {key}")
         except Exception as e:
             return ToolResult(status=ToolStatus.ERROR, error=str(e))

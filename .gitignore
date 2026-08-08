@@ -6,6 +6,11 @@ dist/
 build/
 .pytest_cache/
 .mypy_cache/
+.worktrees/
 /keyring/
 /memory/
 workspace/
+*.key
+*.pem
+*.log
+export/

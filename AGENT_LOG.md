@@ -65,7 +65,7 @@
 
 - **技能**：`superpowers:using-git-worktrees`
 - **worktree**：`git worktree add .worktrees/feature-harness-core -b feature/harness-core`
-- **路径**：`D:\Programs\opencodeProject\myAngent_new\.worktrees\feature-harness-core`
+- **路径**：`.worktrees/feature-harness-core`（本机工作树路径从略）
 - **状态**：worktree 就绪，等待 T1 派发
 
 ### 09:08 — Task 1 派发（已回退）⚠️
@@ -507,3 +507,50 @@
 - **README**：新增 WebUI 运行说明、Docker WebUI 命令；移除"无 WebUI"限制；目录结构补 `webui/app.py`
 - **全量验证**：`pytest tests/ -q` → 167/167 passed（较 155 新增 12 个 WebUI 测试）
 - **教训**：WebUI 复用 CLI 的 `create_agent` 工厂，零重复代码——harness 内核与入口解耦的设计在此验证了价值
+
+---
+
+## 2026-08-08 — 最终审查与安全修复轮（多 subagent 并行）
+
+### 背景
+
+T1-T20 + WebUI 全部完成后，做两轮代码审查（每轮 6 个并行 subagent，按文件边界划分域）。第一轮发现 5 个阻断级问题，修复后第二轮复审查验证。
+
+### 第一轮审查发现（阻断级）
+
+| # | 问题 | 位置 |
+|---|------|------|
+| 1 | WebUI 无鉴权 + 0.0.0.0 + README 教公网开放 = 远程 RCE | src/webui/app.py |
+| 2 | CSRF：`get_json(force=True)` + 无 Origin 校验 | src/webui/app.py |
+| 3 | /stop 命令单线程下永远无效（run 阻塞 input 不可达） | src/cli/app.py |
+| 4 | 文件回退 XOR 伪加密（sha256(hostname) 当密钥）违反课程 §3.1 | src/cli/app.py |
+| 5 | guardrail 黑名单子串匹配可被大小写/空白/参数变体绕过；run_test 完全绕过护栏 | src/guardrail/guardrail.py |
+
+### 修复（6 个 subagent 并行，2026-08-08）
+
+- **A 组**：guardrail 正则化（_normalize + token 级正则）；run_test 纳入护栏；read/write 行号校验；timeout 钳制 300s；save_memory key 校验；write_file 原子写
+- **B 组**：XOR → Windows DPAPI / 其他平台 PBKDF2 主密码（CODING_AGENT_MASTER_PASSWORD 或交互输入）；keyring 异常显式化；TaskSession 后台线程 /stop 真实生效；CLI 崩溃保护
+- **C 组**：WebUI token 鉴权（X-Auth-Token + compare_digest）+ 默认 127.0.0.1；CSRF（Content-Type + Origin 校验）；/api/stop 调 stop()；HITL 两阶段确认；删除死代码 routes.py
+- **D 组**：策略 HITL 走 on_confirm；上下文去重（工具结果从 3 份 → 1 份）；同参重复 3 次熔断；坏历史条目兜底；空响应不再假报 "Done."
+- **E 组**：坏 JSON 备份后重建（不静默覆盖）；原子写；SessionMemory 200 条上限
+- **G 组**：手写 unescape_json_string（修复 unicode_escape 中文乱码）；客户端 timeout=60 + 中文异常封装；mock 耗尽抛异常；JSON 非 dict 守卫
+
+### 第二轮复审查（6 个并行 subagent）
+
+- 全部阻断级修复经"预修复代码实测"确认被测试钉死（git archive HEAD 对照，新测试在旧代码下失败）
+- 新发现：Docker 内 127.0.0.1 使 `docker run -p` 不可达（回归）、chmod 0777//dev/sda1 黑名单绕过、symlink 读越界、keyring 测试污染真实凭据库、跨轮相同输入被去重误吞、指纹截断碰撞误熔断 等
+
+### 第二轮修复（6 个 subagent 并行）
+
+- **A 组（WebUI）**：Dockerfile `ENV WEBUI_HOST=0.0.0.0`；非回环监听无 token 拒绝启动；token 仅自动生成时打印；compare_digest 字节化；pending_confirm 原子 pop；Origin scheme+host+port 全等；CSP + X-Frame-Options
+- **B 组（Guardrail/工具）**：chmod 变体正则；/dev/sda 分区后缀；shell 阻塞 python3/py/cd&& 变体；symlink realpath 二次校验；新文件 0644 权限；timeout 负数回退默认；start_line 文件不存在报错
+- **C 组（主循环）**：去重仅首轮生效（跨轮相同输入保留）；指纹超 100 字符改全量 sha1；熔断只对 CONTINUE 生效（失败重试可到达 HITL）；HITL 消息带工具名；空响应存历史；工具结果 2000 字符截断入库
+- **D 组（记忆/LLM）**：备份失败中止不覆盖；非 dict JSON 走损坏路径；.corrupt-* 轮转保留 5 份；logger 脱敏（key 打码）；\u 无效/代理对处理；finally 清理不掩盖原始异常
+- **E 组（文档/CI）**：HANDOFF 281/281 + T9 合并状态；SPEC 补 save_memory/parser.py/§7.1 回退说明；.gitignore 补 .worktrees/；build-docker 加 needs: unit-test
+- **F 组（CLI）**：keyring 测试隔离（fail.Keyring autouse fixture）；get_api_key 测试 patch _KEY_FILE；getpass EOFError → 明确 ValueError；/stop 精确匹配；chmod 注释
+
+### 最终状态
+
+- **全量验证**：`pytest tests/ -q` → **322 passed, 1 skipped**（skip 为 Windows 无 POSIX 权限位测试）
+- 凭据存储满足课程 §3.1（keyring 优先 + DPAPI/主密码加密文件回退）
+- 测试数量：155 → 167 → 272 → 281 → 322（随增量测试演进）
